@@ -159,7 +159,7 @@ export function SessionFind({ scopeRef, scrollContextRef }: {
 	return (
 		<div
 			role="search"
-			aria-label={"Сеансы Найти"}
+			aria-label={"Поиск по занятию"}
 			data-testid="session-find"
 			className="lh-no-drag flex h-10 shrink-0 items-center gap-2 border-b border-border px-6 font-ui text-sm"
 			onKeyDown={(event) => {
@@ -180,8 +180,8 @@ export function SessionFind({ scopeRef, scrollContextRef }: {
 			<SearchIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
 			<input
 				ref={inputRef}
-				aria-label={"Найти в сессии"}
-				placeholder={"Найти в сессии..."}
+				aria-label={"Найти в занятии"}
+				placeholder={"Найти в занятии..."}
 				value={query}
 				onChange={(event) => setQuery(event.target.value)}
 				spellCheck={false}
@@ -190,15 +190,15 @@ export function SessionFind({ scopeRef, scrollContextRef }: {
 			<output aria-live="polite" data-testid="session-find-count" className="shrink-0 text-xs tabular-nums text-muted-foreground">
 				{query ? `${result.index + 1}/${result.count}` : ""}
 			</output>
-			<button type="button" aria-label={"Предыдущий матч"} title={"Предыдущие матчи (Shift+Enter)"} className={buttonClass}
+			<button type="button" aria-label={"Предыдущее совпадение"} title={"Предыдущее совпадение (Shift+Enter)"} className={buttonClass}
 				disabled={!result.count} onMouseDown={(event) => event.preventDefault()} onClick={() => step(-1)}>
 				<ChevronUpIcon className="size-4" aria-hidden />
 			</button>
-			<button type="button" aria-label={"Следующий матч"} title={"Следующий матч (вход)"} className={buttonClass}
+			<button type="button" aria-label={"Следующее совпадение"} title={"Следующее совпадение (Enter)"} className={buttonClass}
 				disabled={!result.count} onMouseDown={(event) => event.preventDefault()} onClick={() => step(1)}>
 				<ChevronDownIcon className="size-4" aria-hidden />
 			</button>
-			<button type="button" aria-label={"Близкий поиск"} title={"Закрыть поиск (Esc)"} className={buttonClass} onClick={close}>
+			<button type="button" aria-label={"Закрыть поиск"} title={"Закрыть поиск (Esc)"} className={buttonClass} onClick={close}>
 				<XIcon className="size-4" aria-hidden />
 			</button>
 		</div>

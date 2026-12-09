@@ -19,7 +19,7 @@ export function PluginsSection({ onOpenSettings, origin = "community" }: { onOpe
 	const modeBusy = snapshot.loading || snapshot.communityChanging || (!allowed && (snapshot.refreshing || snapshot.plugins.some(plugin => plugin.busy)));
 	const plugins = snapshot.plugins.filter(plugin => plugin.info.origin === origin);
 	const installed = snapshot.loading ? <p role="status" className="text-xs text-muted-foreground">Загрузка плагинов...</p>
-		: plugins.length === 0 ? <p className="text-xs text-muted-foreground">{core ? "Плагинов Core нет." : "Никаких плагинов сообщества не установлено."}</p>
+		: plugins.length === 0 ? <p className="text-xs text-muted-foreground">{core ? "Нет доступных встроенных плагинов." : "Никаких плагинов сообщества не установлено."}</p>
 			: plugins.map(plugin => <PluginRow key={plugin.info.id} plugin={plugin} onSettings={() => onOpenSettings?.(plugin.info.id)} />);
 	return <SettingsSection title={core ? "Встроенные плагины" : "Плагины сообщества"} testid={core ? "section-core-plugins" : "section-plugins"}>
 		{snapshot.error && snapshot.error !== snapshot.communityModeError && <p role="alert" className="text-xs text-destructive">{snapshot.error}</p>}
@@ -44,8 +44,8 @@ export function PluginsSection({ onOpenSettings, origin = "community" }: { onOpe
 			{allowed && !snapshot.communityChanging && <BrowseControl onOpenSettings={onOpenSettings} />}
 			<div className="space-y-3" data-testid="plugin-authoring-help">
 				<h3 className="text-xs uppercase tracking-widest text-muted-foreground">Создайте плагин</h3>
-				<PluginSettingsAction label={"Авторское мастерство"} hint={"Скачайте навыки написания для вашего агента по кодированию."}>
-					<Button variant="outline" size="sm" asChild><a href="/plugin-authoring/learnharness-plugins.zip" download={`learnharness-plugins-${process.env.LH_VERSION ?? "authoring"}.zip`} data-testid="download-plugin-authoring">Скачать Авторское мастерство</a></Button>
+				<PluginSettingsAction label={"Инструкции по разработке плагинов"} hint={"Скачайте инструкции для ИИ-помощника по разработке плагинов."}>
+					<Button variant="outline" size="sm" asChild><a href="/plugin-authoring/learnharness-plugins.zip" download={`learnharness-plugins-${process.env.LH_VERSION ?? "authoring"}.zip`} data-testid="download-plugin-authoring">Скачать Инструкции по разработке плагинов</a></Button>
 				</PluginSettingsAction>
 				{allowed && <details data-testid="plugin-install-help" className="group font-prose text-sm text-muted-foreground">
 					<summary className="flex w-fit cursor-pointer list-none items-center gap-1 hover:text-foreground [&::-webkit-details-marker]:hidden"><ChevronRight aria-hidden="true" className="size-3 transition-transform group-open:rotate-90" /> Ручная установка</summary>
@@ -84,7 +84,7 @@ function InstalledCommunityPlugins({ children }: { children: React.ReactNode }) 
 					disabled={!manager || snapshot.refreshing || snapshot.plugins.some(plugin => plugin.busy)} onClick={() => void manager?.refresh()}>
 					<RefreshCw aria-hidden="true" className={snapshot.refreshing ? "animate-spin" : undefined} />
 				</Button>
-				{openFolder && <Button variant="ghost" size="icon-sm" aria-label={"Открытая папка плагинов"} title={"Открытая папка плагинов"} onClick={() => {
+				{openFolder && <Button variant="ghost" size="icon-sm" aria-label={"Открыть папку плагинов"} title={"Открыть папку плагинов"} onClick={() => {
 					setFolderError(false);
 					void openFolder().catch(() => setFolderError(true));
 				}}><FolderOpen aria-hidden="true" /></Button>}
@@ -102,7 +102,7 @@ function BrowseControl({ onOpenSettings }: { onOpenSettings?: (pluginId: string)
 	const { manager, snapshot } = usePlugins();
 	const [open, setOpen] = useState(false);
 	return <div className="space-y-3">
-		<PluginSettingsAction label={"Общий каталог"} hint={"Найдите и установите плагины, созданные сообществом."}>
+		<PluginSettingsAction label={"Каталог сообщества"} hint={"Найдите и установите плагины, созданные сообществом."}>
 			<Button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}>Обзор</Button>
 		</PluginSettingsAction>
 		{open ? <CommunityPluginBrowser onClose={() => setOpen(false)} operation={snapshot.catalogOperation} onInstall={offer => void manager?.installFromCatalog(offer)} onUninstall={plugin => void manager?.uninstallFromCatalog(plugin.info)} onOpenSettings={id => { setOpen(false); onOpenSettings?.(id); }} />
@@ -120,7 +120,7 @@ function PluginRow({ plugin, onSettings }: { plugin: FrontendPlugin; onSettings:
 		{community && info.repository && <Button asChild variant="ghost" size="icon-sm">
 			<a href={communitySource(info.repository)} target="_blank" rel="noreferrer" aria-label={`Каталог источников для ${name}: ${info.repository}`} title={info.repository}><ExternalLink aria-hidden="true" /></a>
 		</Button>}
-		{community && info.repository && <Button variant="outline" size="sm" aria-label={`Удалить ${name}`} title={info.enabled ? "Отключить плагин перед удалением" : "Удалите сборку и сохраните сохраненные данные"} disabled={!manager || !snapshot.catalogUninstallableIds?.includes(info.id) || snapshot.catalogOperation?.phase === "pending" || plugin.busy} onClick={() => void manager?.uninstallFromCatalog(info)}>Удалить</Button>}
+		{community && info.repository && <Button variant="outline" size="sm" aria-label={`Удалить ${name}`} title={info.enabled ? "Отключить плагин перед удалением" : "Удалить плагин, сохранив его данные"} disabled={!manager || !snapshot.catalogUninstallableIds?.includes(info.id) || snapshot.catalogOperation?.phase === "pending" || plugin.busy} onClick={() => void manager?.uninstallFromCatalog(info)}>Удалить</Button>}
 		<PluginEnableControls plugin={plugin} onSettings={onSettings} />
 	</div>;
 	const description = info.manifest?.description;

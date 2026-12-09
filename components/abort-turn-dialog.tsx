@@ -29,19 +29,19 @@ export type AbortMode = "turn" | "question" | "problem";
 
 const COPY: Record<AbortMode, { title: string; line: string; action: string }> = {
 	turn: {
-		title: "Прервать этот поворот?",
-		line: "Частичный ответ остается в транскрипте.",
+		title: "Остановить ответ преподавателя?",
+		line: "Уже полученная часть ответа останется в переписке.",
 		action: "Прервать",
 	},
 	question: {
-		title: "Отбросьте этот вопрос?",
-		line: "Промахнулся — учитель движется дальше без него.",
-		action: "Скрыть",
+		title: "Пропустить вопрос?",
+		line: "Преподаватель продолжит занятие без ответа на этот вопрос.",
+		action: "Пропустить",
 	},
 	problem: {
-		title: "Отбросьте эту проблему?",
-		line: "Проблема отброшена — никакого решения не выявлено.",
-		action: "Отбросить",
+		title: "Пропустить задачу?",
+		line: "Задача будет пропущена. Образец решения не откроется.",
+		action: "Пропустить",
 	},
 };
 
@@ -74,7 +74,7 @@ export function AbortTurnBody({
 				</h2>
 				<p className="mt-1.5 text-xs text-muted-foreground" data-testid="abort-turn-line">
 					{copy.line}
-					{busy && mode !== "turn" ? " Рабочий ход тоже останавливается." : ""}
+					{busy && mode !== "turn" ? " Текущий ответ преподавателя тоже остановится." : ""}
 				</p>
 				<div className="mt-4 flex justify-end gap-2">
 					<button

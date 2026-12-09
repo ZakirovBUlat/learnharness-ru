@@ -96,7 +96,7 @@ export function PluginThinkingPicker({ model, value, onChange, disabled, onError
 			{value === undefined ? "—" : THINKING_LABEL[value] ?? value}
 		</ModelPickerPill>
 		{open && !disabled && <MenuShell anchorRef={root} preferredSide="up" testid="plugin-thinking-menu" onClose={() => { close(); return "closed"; }} menuClass="flex w-44 flex-col gap-0.5 rounded-xl border bg-card p-2 text-xs shadow-xl">
-			<ThinkingMenuList levels={levels} effectiveLevel={value} onPick={(level) => pick(level as ThinkingLevel)} empty={catalog ? "Никаких уровней мышления." : "Загрузка..."} />
+			<ThinkingMenuList levels={levels} effectiveLevel={value} onPick={(level) => pick(level as ThinkingLevel)} empty={catalog ? "У этой модели нельзя выбрать глубину рассуждений." : "Загрузка..."} />
 			{error && <div role="alert" className="text-destructive">{error}</div>}
 		</MenuShell>}
 	</div>;

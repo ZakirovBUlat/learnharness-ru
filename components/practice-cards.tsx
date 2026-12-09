@@ -67,7 +67,7 @@ export function ProblemCard({ part }: ArtifactPartProps) {
 	const statement = typeof input.statement === "string" ? input.statement : "";
 	return (
 		<div data-testid="problem-card" className="lh-card-enter my-1 rounded-xl border bg-card p-4">
-			<div className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">Проблема</div>
+			<div className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">Задача</div>
 			<div className="lh-prose text-[15px]">
 				<ToolContentResponse>{statement}</ToolContentResponse>
 			</div>
@@ -76,11 +76,11 @@ export function ProblemCard({ part }: ArtifactPartProps) {
 }
 
 const OUTCOME_LABEL: Record<string, string> = {
-	solved: "решенный",
+	solved: "Решено",
 	solvedWithHints: "Решено с помощью подсказок",
-	movedOn: "Перенесся",
-	surrendered: "сдаться",
-	dismissed: "Уволенный",
+	movedOn: "Переход к следующей задаче",
+	surrendered: "Показано решение",
+	dismissed: "Пропущено",
 };
 
 /* The outcome chips (owner round 3, 2026-10-05): the EXACT register of the
@@ -112,7 +112,7 @@ export function ConcludeCard({ part }: ArtifactPartProps) {
 	if (outcome === "dismissed") {
 		return (
 			<div data-testid="conclude-card" className="my-1 px-1 text-sm text-muted-foreground/70">
-				Проблема устранена.
+				Задача пропущена.
 			</div>
 		);
 	}
@@ -123,7 +123,7 @@ export function ConcludeCard({ part }: ArtifactPartProps) {
 			    eyebrow + the outcome in the quiz cards' EXACT chip register —
 			    no more two same-weight headings stacked. */}
 			<div className="mb-1 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-				Заключительный
+				Итог
 				{(OUTCOME_LABEL[outcome] ?? "") !== "" && outcome !== "dismissed" && (
 					<StatusBadge text={OUTCOME_LABEL[outcome] ?? ""} color={OUTCOME_COLOR[outcome]} />
 				)}
@@ -279,7 +279,7 @@ function MetadataPopover({
 						<dd className="font-mono">{outcome || "—"}</dd>
 						<dt className="text-muted-foreground">Подсказка</dt>
 						<dd className="font-mono">{rung || "none"}</dd>
-						<dt className="text-muted-foreground">Мисс класс</dt>
+						<dt className="text-muted-foreground">Тип ошибки</dt>
 						<dd className="font-mono">{miss || "none"}</dd>
 						<dt className="text-muted-foreground">Проверить ещё раз</dt>
 						<dd className="font-mono">{retest === undefined ? "—" : retest ? "yes" : "no"}</dd>

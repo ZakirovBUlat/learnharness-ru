@@ -116,7 +116,7 @@ async function turnInFlight(model: SessionModel): Promise<boolean | null> {
 	}
 }
 
-const STREAM_DROPPED = "Соединение упало до завершения поворота.";
+const STREAM_DROPPED = "Соединение прервалось до окончания ответа.";
 
 /** Mark transport failures without confusing JSON/application bugs with drops. */
 class StreamReadError extends Error {
@@ -556,7 +556,7 @@ export class SessionModel {
 		this.setStatus("submitted");
 		try {
 			const response = await this.fetch(`/api/chats/${encodeURIComponent(this.chatId)}/dismiss`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ input: { type: "dismiss-plugin-question", occurrence, ...(questionId ? { questionId } : {}) } }) });
-			if (!response.ok) throw new Error("Увольнение провалилось.");
+			if (!response.ok) throw new Error("Пропустить провалилось.");
 			await response.text();
 			this.invalidateCanonicalReads();
 			await this.reconcile();
@@ -726,7 +726,7 @@ export class SessionModel {
 	/** Consume one SSE body to its [DONE] terminal. The turn-settled
 	 *  terminal (stream-route only) fires the settle hook and ends. */
 	async consumeStream(res: Response, controller = this.consumeAbort, allowRecovery = true): Promise<void> {
-		if (!res.body) throw new Error("Тело поворотного потока пусто.");
+		if (!res.body) throw new Error("Сервер не передал текст ответа.");
 		const reader = res.body.getReader();
 		let sawEvent = false;
 		let sawDone = false;
@@ -850,7 +850,7 @@ export class SessionModel {
 			}
 			const res = await this.fetchView(`/api/chats/${encodeURIComponent(this.chatId)}/stream`, controller.signal, !allowRecovery);
 			if (this.consumeAbort !== controller) return;
-			if (!res.ok) throw new Error((await res.text()) || "Не удалось прикрепить к бегу поворот.");
+			if (!res.ok) throw new Error((await res.text()) || "Не удалось подключиться к текущему ответу.");
 			await this.consumeStream(res, controller, allowRecovery);
 		} catch (err) {
 			if (this.consumeAbort !== controller || controller.signal.aborted) return; // intentionally cancelled
@@ -1134,7 +1134,7 @@ export class SessionModel {
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ input: { type: "dismiss", toolCallId, answer } }),
 			});
-			if (!res.ok) throw new Error(`Увольнение не состоялось (${res.status}).`);
+			if (!res.ok) throw new Error(`Пропустить не состоялось (${res.status}).`);
 			this.invalidateCanonicalReads();
 		} catch (err) {
 			this.setError((err as Error).message);
@@ -1157,7 +1157,7 @@ export class SessionModel {
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ input: { type: "dismiss-problem", problemCallId } }),
 			});
-			if (!res.ok) throw new Error(`Увольнение не состоялось (${res.status}).`);
+			if (!res.ok) throw new Error(`Пропустить не состоялось (${res.status}).`);
 			this.invalidateCanonicalReads();
 		} catch (err) {
 			this.setError((err as Error).message);

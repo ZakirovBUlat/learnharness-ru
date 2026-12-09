@@ -81,7 +81,7 @@ export function ModelMenuList({
 				optionTestid={(m) => `model-option-${m.id.replace(/[^a-z0-9-]/gi, "_")}`}
 				placeholder={"Поиск моделей…"}
 				loading={"Загрузка моделей…"}
-				empty={"Модели не совпадают."}
+				empty={"По вашему запросу моделей не найдено."}
 				renderItem={(m) => <>
 					<span className="flex items-center justify-between gap-2">
 						<span className="truncate text-card-foreground">{m.name}</span>
@@ -121,7 +121,7 @@ export function ThinkingMenuList({
 	return (
 		<>
 			{levels.length === 0 ? (
-				<div className="px-2 py-3 text-center text-muted-foreground">{empty ?? "Никаких уровней мышления."}</div>
+				<div className="px-2 py-3 text-center text-muted-foreground">{empty ?? "У этой модели нельзя выбрать глубину рассуждений."}</div>
 			) : (
 				levels.map((level) => (
 					<button

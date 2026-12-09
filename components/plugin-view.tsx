@@ -25,7 +25,7 @@ export function PluginViewScreen({ pluginId, viewId }: { pluginId: string; viewI
 	const loading = snapshot.loading || plugin?.phase === "loading";
 	usePluginShortcutPage(viewPath, () => view && plugin?.info.enabled && pathname === viewPath
 		? { surface: "plugin-view", pluginId, viewId } : undefined);
-	const unavailable = !plugin ? "Плагин не устанавливается." : !plugin.info.enabled ? "Этот плагин отключен." : "Этот вид плагина недоступен.";
+	const unavailable = !plugin ? "Плагин не установлен." : !plugin.info.enabled ? "Этот плагин отключен." : "Этот вид плагина недоступен.";
 	return <div className="flex h-dvh min-w-0 flex-col">
 		<TopBar>
 			<h1 data-plugin-chrome-title className="min-w-0 truncate font-title text-3xl tracking-tight">{view?.name ?? plugin?.info.manifest?.name ?? "Плагин"}</h1>

@@ -120,7 +120,7 @@ export function PromptSegmentDialog({ name, source, override, mode, returnFocusF
 				<p role="status" className="text-xs">Откажитесь от несохранившихся изменений?</p>
 				<div className="ml-auto flex gap-2">
 					<Button ref={keepEditing} type="button" variant="outline" size="sm" onClick={resumeEditing}>Продолжайте редактировать</Button>
-					<Button type="button" variant="destructive" size="sm" onClick={onClose}>Отбрасывать изменения</Button>
+					<Button type="button" variant="destructive" size="sm" onClick={onClose}>Отменить изменения</Button>
 				</div>
 			</div> : <div className="flex flex-wrap items-center justify-between gap-2">
 				{editing && savedText !== null && <button type="button" className="rounded-sm border border-destructive/50 bg-destructive/10 px-3 py-1.5 text-xs text-destructive transition-colors hover:bg-destructive/20 disabled:opacity-40" disabled={busy !== null || dirty} onClick={() => void remove()}>{busy === "delete" ? "Удаление..." : "Исключить оверрайд"}</button>}

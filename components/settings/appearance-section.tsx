@@ -383,7 +383,7 @@ export function AppearanceSection({
 					))}
 				</div>
 			</div>
-			<p className="mt-5 mb-2 text-xs uppercase tracking-widest text-muted-foreground">Типография</p>
+			<p className="mt-5 mb-2 text-xs uppercase tracking-widest text-muted-foreground">Шрифты</p>
 			<SettingsRow
 				label={"Шрифт для чтения"}
 				hint={`Пустота = ${DEFAULT_READING_FONT}`}
@@ -410,7 +410,7 @@ export function AppearanceSection({
 						return fontMenuOpen ? (
 							triggerButton
 						) : (
-							<Hint label={"Выберите из установленных шрифтов"} side="left">
+							<Hint label={"Выбрать установленный шрифт"} side="left">
 								{triggerButton}
 							</Hint>
 						);
@@ -599,7 +599,7 @@ export function GraphSection({
 					type="number"
 					value={String(graph?.extractionChunkTokens ?? "")}
 					placeholder={String(resolved.extractionChunkTokens)}
-					ariaLabel={"Экономия кусков бюджета"}
+					ariaLabel={"Лимит токенов на фрагмент"}
 					testid="input-chunk-tokens"
 					onCommit={(v) => {
 						// Empty = factory default (the fix-wave discipline): absence is

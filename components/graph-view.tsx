@@ -378,7 +378,7 @@ function GraphCostPanel({ costs }: { costs: GraphCostSummary }) {
 		<div className="w-80 max-w-[calc(100vw-1.5rem)] rounded-xl border bg-card/95 p-3 text-xs shadow-lg backdrop-blur">
 			<div className="mb-2 flex items-baseline justify-between">
 				<span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-					Графические трубопроводные расходы
+					Стоимость обработки графа
 				</span>
 				<span className="text-foreground tabular-nums">
 					{graphUsageLabel(costs)}
@@ -450,7 +450,7 @@ function GraphSettingsControl({
 		<div ref={rootRef} className="relative">
 			<Hint
 				// User language (tooltip wave) — "rendering" is internal.
-				label={"Настройка графического дисплея"}
+				label={"Настройки отображения графа"}
 				side="bottom"
 			>
 				<button

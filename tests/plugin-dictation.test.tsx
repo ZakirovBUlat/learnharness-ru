@@ -64,7 +64,7 @@ async function fixture() {
 		fetch: async (url: string) => {
 			if (url === "/api/stt/token") return Response.json({ token: "test-token" });
 			assert.equal(url, "/api/settings");
-			return Response.json({ settings: { version: 1, dictation: { language: "en" } } });
+			return Response.json({ settings: { version: 1, dictation: { language: "en" } }, dictationEngine: "deepgram" });
 		},
 	})) {
 		previous.set(key, Object.getOwnPropertyDescriptor(globalThis, key));
@@ -84,7 +84,7 @@ async function fixture() {
 			if (state.append) return state.append(text);
 			state.plugin.push(text);
 		}, disabled: state.disabled });
-		return <div id="plugin"><textarea id="plugin-input" /><button id="plugin-button">Dictate</button></div>;
+		return <div id="plugin"><textarea id="plugin-input" /><button id="plugin-button">Диктовать</button></div>;
 	}
 	function Core() {
 		core = useDictation({ append: (text) => { state.core.push(text); } });

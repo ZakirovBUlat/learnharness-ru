@@ -24,7 +24,7 @@ const KIND_LABEL: Record<JobKind, string> = {
 	demo: "Демонстрационный агент",
 	visual: "Фигурный агент",
 	pdf: "PDF-ридер",
-	plugin: "Работник плагина",
+	plugin: "Фоновая задача плагина",
 };
 
 export function DispatchCard({ toolCallId, kind }: { toolCallId: string; kind: JobKind }) {

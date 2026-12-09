@@ -11,8 +11,8 @@ import type { ChatDeleteMode, ChatListItem, FolderDeletionScope } from "@/src/co
 export const TRACES_COPY = {
 	testid: "delete-traces",
 	checkbox: "delete-traces-checkbox",
-	title: "Также удалите свои графовые следы",
-	body: "Темы, ссылки и события этой сессии также выходят из графика.Темы других сессий или импортные заметки также охватывают выживание; темы, созданные только этой сессией, полностью удаляются.",
+	title: "Удалить также вклад занятия в граф знаний",
+	body: "Из графа исчезнут связи и события этого занятия. Темы сохранятся, если они встречаются в других занятиях или импортированных заметках.",
 };
 
 export interface DeleteDialogCopy {
@@ -27,28 +27,21 @@ export const SESSION_DELETE_COPY: DeleteDialogCopy = {
 	label: "Удалить занятие",
 	testid: "delete-session-dialog",
 	heading: "Удалить занятие?",
-	body: "Это навсегда удаляет сеанс — его сообщения, фоновые задания и записи извлечения. Все, что он добавил в график, остается, если вы не проверите ниже. Это не может быть отменено.",
+	body: "Вы навсегда удалите переписку, фоновые задачи и сведения об обработке занятия. По умолчанию его вклад в граф знаний сохранится.",
 	traces: TRACES_COPY,
 };
 
-const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** The folder Delete's wording (owner, 2026-11-18): the session dialog's
  *  shape, plural, saying what goes and where notes move. */
 export function folderDeleteCopy(input: { sessions: number; subfolders: number; notes: number; parentName: string | null }): DeleteDialogCopy {
-	const what = [count(input.sessions, "session", "sessions"), ...(input.subfolders ? [count(input.subfolders, "subfolder", "subfolders")] : [])].join(" and ");
-	const notes = input.notes
-		? ` ${count(input.notes, "файл с заметками", "файлы с заметками")} внутри ${input.notes === 1 ? "moves" : "move"} то ${input.parentName === null ? "верхний уровень" : `“${input.parentName}”`}.`
-		: "";
+	const notes = input.notes ? ` Файлы заметок (${input.notes}) будут перемещены ${input.parentName === null ? "на верхний уровень" : `в папку «${input.parentName}»`}.` : "";
 	return {
 		label: "Удалить папку",
 		testid: "delete-folder-dialog",
 		heading: "Удалить папку?",
-		body: `Это навсегда удаляет папку и ${what} Внутри — сообщения сеансов, фоновые задания и записи извлечения. Все, что они добавили в график, остается, если вы не проверите ниже.${notes} Это нельзя отменить.`,
-		traces: {
-			title: "Также удалите свои графовые следы.",
-			body: "Темы, ссылки и события этих сессий также выходят из графика.Темы других сессий или импортные заметки также охватывают выживание; темы, созданные только этими сессиями, полностью удаляются.",
-		},
+		body: `Папка будет удалена навсегда. Занятий внутри: ${input.sessions}, вложенных папок: ${input.subfolders}. Вместе с занятиями удалятся сообщения, фоновые задачи и сведения об обработке.${notes}`,
+		traces: { title: "Удалить также вклад этих занятий в граф знаний", body: "Темы сохранятся, если они встречаются в других занятиях или импортированных заметках. Связи и события удалённых занятий исчезнут." },
 	};
 }
 
@@ -119,7 +112,7 @@ export function DeleteSessionDialog({
 			if (!res.ok) {
 				// 409 (turn/jobs running) and 503 (extraction winding down) are
 				// both retryable — keep the dialog open, show the server's line.
-				setFailure({ code: body.code ?? "error", error: body.error ?? `Исключить не удалось (${res.status})` });
+				setFailure({ code: body.code ?? "error", error: body.error ?? `Не удалось удалить (${res.status})` });
 				setBusy(false);
 				return;
 			}
@@ -296,7 +289,7 @@ export function DeleteFolderDialog({
 				return;
 			}
 			if (!res.ok) {
-				setFailure({ code: body.code ?? "error", error: body.error ?? `Исключить не удалось (${res.status})` });
+				setFailure({ code: body.code ?? "error", error: body.error ?? `Не удалось удалить (${res.status})` });
 				setBusy(false);
 				return;
 			}

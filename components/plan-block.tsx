@@ -374,7 +374,7 @@ export function PlanDiagram({
 						: {}),
 			}}
 			role="img"
-			aria-label={"План-схема"}
+			aria-label={"Схема плана занятия"}
 		>
 			<defs>
 				<marker
@@ -519,11 +519,11 @@ export function PlanBlock({ data, onOpen }: { data: PlanBlockData; onOpen: () =>
 	const plan = usePlanLayout(data);
 	const { appearance } = useAppearance();
 	return (
-		<Hint label={"Откройте полный план"} side="bottom">
+		<Hint label={"Открыть план занятия"} side="bottom">
 <button
 			type="button"
 			data-testid="plan-block-full"
-			aria-label={"Откройте полный план"}
+			aria-label={"Открыть план занятия"}
 			onClick={onOpen}
 			className="block w-full text-left"
 		>
@@ -728,7 +728,7 @@ export function PlanPopup({ messages, onClose }: { messages: readonly PopupMessa
 		>
 			<div className="mb-2 flex items-center gap-2">
 				<span className="text-sm font-medium">План занятия</span>
-				<span className="text-xs text-muted-foreground">Live — статусы вытекают из результатов проверки</span>
+				<span className="text-xs text-muted-foreground">Статус каждого этапа обновляется по результатам проверки знаний.</span>
 				<Hint label={"Закрыть"} binding="escape" side="left">
 <button
 					type="button"
@@ -783,7 +783,7 @@ export function PlanPopup({ messages, onClose }: { messages: readonly PopupMessa
 						</div>
 						<PlanLayoutProbe probe={plan.probe} />
 						<div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between p-2">
-							<span className="text-xs text-muted-foreground/60">Drag to pan · прокрутить до зума</span>
+							<span className="text-xs text-muted-foreground/60">Перетащите схему, чтобы сдвинуть её. Колесо мыши меняет масштаб.</span>
 							<div className="flex gap-1">
 								<Hint label={"Уменьшить масштаб"} side="bottom">
 <button
@@ -795,10 +795,10 @@ export function PlanPopup({ messages, onClose }: { messages: readonly PopupMessa
 									<MinusIcon className="size-3.5" />
 								</button>
 </Hint>
-								<Hint label={"План Fit для экрана"} side="bottom">
+								<Hint label={"Уместить план на экране"} side="bottom">
 <button
 									type="button"
-									aria-label={"План Fit для экрана"}
+									aria-label={"Уместить план на экране"}
 									onClick={fitView}
 									data-testid="plan-popup-fit"
 									className="pointer-events-auto flex size-7 items-center justify-center rounded-md border border-border/70 bg-card/80 text-muted-foreground backdrop-blur transition-colors hover:bg-accent hover:text-foreground"
@@ -821,7 +821,7 @@ export function PlanPopup({ messages, onClose }: { messages: readonly PopupMessa
 					</>
 				) : (
 					<div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-						Плана на этой сессии пока нет.
+						У этого занятия пока нет плана.
 					</div>
 				)}
 			</div>

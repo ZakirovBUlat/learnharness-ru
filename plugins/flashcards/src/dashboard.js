@@ -33,7 +33,7 @@ export function mountDashboard({ container, signal }) {
   const stateTitle = element('h3', '', "Текущие состояния");
   const stateBar = element('div', 'fc-state-bar'); stateBar.setAttribute('aria-hidden', 'true');
   const legend = element('ul', 'fc-state-legend');
-  const stateCaption = element('p', 'fc-chart-caption', "Активные предложения с хотя бы одним сигналом.");
+  const stateCaption = element('p', 'fc-chart-caption', "Изучаемые утверждения, для которых создан хотя бы один вопрос.");
   const charts = element('div', 'fc-chart-grid');
   root.append(heading, loading, stateTitle, stateBar, legend, stateCaption, charts);
   const stateNodes = states.map(([key, label]) => {

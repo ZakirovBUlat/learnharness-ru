@@ -391,7 +391,7 @@ function SessionCoverageRing({ chatId, refreshKey }: { chatId: string; refreshKe
 		<div ref={rootRef} className="lh-no-drag relative shrink-0">
 			<Hint
 				// Trimmed (owner, subtlety round 2026-09-25).
-				label={"Сколько из этой сессии еще не нанесены на карту"}
+				label={"Какая часть занятия ещё не отражена в графе знаний"}
 				side="bottom"
 			>
 				<button

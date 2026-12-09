@@ -33,7 +33,7 @@ function validateSettings(patch, old) {
   }
   if (!Number.isInteger(s.dayStart) || s.dayStart < 0 || s.dayStart > 23) fail("Начало учебного дня должно составлять целый час с 0 до 23.");
   if (!Number.isSafeInteger(s.chunkBudget) || s.chunkBudget < 1) fail("Вводный бюджет должен быть положительным целым числом.");
-  if (s.modelOverride !== null && (!s.modelOverride || typeof s.modelOverride.provider !== 'string' || typeof s.modelOverride.id !== 'string')) fail("Недействительная модель отменяется.");
+  if (s.modelOverride !== null && (!s.modelOverride || typeof s.modelOverride.provider !== 'string' || typeof s.modelOverride.id !== 'string')) fail("Выбрана недопустимая модель.");
   if (s.thinkingOverride !== undefined && !['off', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'].includes(s.thinkingOverride)) fail("Неверный уровень мышления.");
   return s;
 }
@@ -57,7 +57,7 @@ function validateResult(result, context) {
 function pack(graph, ids, state) {
   const nodes = new Map(graph.propositions.map(n => [n.id, n]));
   const targets = [...new Set(ids)];
-  if (!targets.length) fail("Выберите хотя бы одно предложение.");
+  if (!targets.length) fail("Выберите хотя бы одно утверждение.");
   for (const id of targets) if (!nodes.has(id)) fail(`Выбранное предложение больше не находится в графе: ${id}`);
   function assemble(selected) {
     const selectedSet = new Set(selected);
@@ -100,7 +100,7 @@ function activate(ctx) {
   const store = openStore(ctx.dataDirectory);
   const preflights = new Map(), tickets = new Map(), observers = new Map(), applicationErrors = new Map();
   let disposed = false, sourceCleanupError = null;
-  const alive = () => { if (disposed || ctx.signal.aborted) fail("Флэш-карты отключены."); };
+  const alive = () => { if (disposed || ctx.signal.aborted) fail("Плагин «Карточки» отключён."); };
   const notify = (topic = 'changed') => { if (!disposed && !ctx.signal.aborted) ctx.events.emit(topic); };
   function change(update, topic) { alive(); const result = store.change(update); notify(topic); return result; }
   // Commit metadata removal first; a durable queue makes file cleanup retryable
@@ -295,13 +295,13 @@ function activate(ctx) {
       finishSourceCleanup(); return view();
     }
     change(s => {
-      if (activeBatch(s)) fail("Подождите, пока поколение закончит или отменит его, прежде чем удалять контент.");
+      if (activeBatch(s)) fail("Перед удалением дождитесь окончания генерации карточек или отмените её.");
       if (s.revision !== scope.revision) fail("Библиотека изменилась. Перезагрузите и подтвердите удаление снова.");
       const whole = new Set(scope.propositionIds), cueIds = new Set(scope.cueIds), affectedDecks = new Set(scope.deckIds);
       for (const id of scope.deckIds) for (const pid of deck(s, id).propositionIds) whole.add(pid);
       for (const id of whole) prop(s, id);
       const owners = new Map(Object.values(s.propositions).flatMap(p => p.cues.map(c => [c.id, p.id])));
-      for (const id of cueIds) if (!owners.has(id)) fail("Выбранной карты больше не существует.");
+      for (const id of cueIds) if (!owners.has(id)) fail("Выбранная карточка уже удалена.");
       const affected = new Set([...whole, ...[...cueIds].map(id => owners.get(id))]);
       for (const id of affected) {
         const p = prop(s, id);
@@ -329,12 +329,12 @@ function activate(ctx) {
   }
   register('delete-content', deleteContent);
   register('delete-deck', ({ id, replacementDeckId }) => {
-    if (replacementDeckId !== undefined) fail("Замена палуб больше не используется. Перезагрузка Flashcards.");
+    if (replacementDeckId !== undefined) fail("Смена колоды недоступна. Откройте карточки заново.");
     return deleteContent({ deckIds: [id], deleteEmptyDecks: true, revision: store.get().revision, requestId: randomUUID() });
   });
   register('set-memberships', ({ propositionId, deckIds }) => {
     change(s => {
-      if (!Array.isArray(deckIds) || !deckIds.length || deckIds.some(id => typeof id !== 'string')) fail("Сохраняйте хотя бы одно членство в колоде.");
+      if (!Array.isArray(deckIds) || !deckIds.length || deckIds.some(id => typeof id !== 'string')) fail("Карточка должна остаться хотя бы в одной колоде.");
       const selected = new Set(deckIds); for (const id of selected) deck(s, id);
       const p = prop(s, propositionId);
       for (const d of s.decks) { d.propositionIds = d.propositionIds.filter(id => id !== p.id || selected.has(d.id)); if (selected.has(d.id) && !d.propositionIds.includes(p.id)) d.propositionIds.push(p.id); }
@@ -343,12 +343,12 @@ function activate(ctx) {
   });
   register('save-cue', ({ propositionId, cueId, question, answer, version }) => {
     requiredText(question, 'Question'); requiredText(answer, 'Answer');
-    change(s => { const p = prop(s, propositionId); if (p.version !== version) fail("Эта карта изменилась в другом месте. Перезагрузка перед сохранением."); const c = p.cues.find(c => c.id === cueId && !c.deleted) ?? fail("Карты не нашли."); c.question = question; c.answer = answer; p.version++; }); return view();
+    change(s => { const p = prop(s, propositionId); if (p.version !== version) fail("Карточка была изменена. Обновите её перед сохранением."); const c = p.cues.find(c => c.id === cueId && !c.deleted) ?? fail("Карточка не найдена."); c.question = question; c.answer = answer; p.version++; }); return view();
   });
   register('delete-cue', ({ propositionId, cueId, version }) => {
     const p = prop(store.get(), propositionId);
-    if (p.version !== version) fail("Эта карта изменилась в другом месте. Перезагрузка перед удалением.");
-    if (!p.cues.some(c => c.id === cueId)) fail("Карты не нашли.");
+    if (p.version !== version) fail("Карточка была изменена. Обновите её перед удалением.");
+    if (!p.cues.some(c => c.id === cueId)) fail("Карточка не найдена.");
     return deleteContent({ cueIds: [cueId], deleteEmptyDecks: true, revision: store.get().revision, requestId: randomUUID() });
   });
   register('reorder', ({ kind, id, deckId, propositionId, direction }) => {
@@ -364,7 +364,7 @@ function activate(ctx) {
     }); return view();
   });
   register('preflight', async ({ propositionIds }) => {
-    if (!Array.isArray(propositionIds) || propositionIds.some(id => typeof id !== 'string')) fail("Выберите идентификаторы предложений.");
+    if (!Array.isArray(propositionIds) || propositionIds.some(id => typeof id !== 'string')) fail("Выберите утверждения.");
     if (activeBatch(store.get())) fail("Уже сейчас активна партия поколений.");
     const resolved = await resolveModel(store.get().settings);
     const state = store.get(), chunks = pack(graphNow(), propositionIds, state);
@@ -479,7 +479,7 @@ function activate(ctx) {
   register('resume-results', () => { reconcile(); return view(); });
 
   function scopeIds(s, scope) {
-    if (scope.deckIds !== undefined && (!Array.isArray(scope.deckIds) || scope.deckIds.some(id => !s.decks.some(d => d.id === id)))) fail("Избранной палубы больше не существует.");
+    if (scope.deckIds !== undefined && (!Array.isArray(scope.deckIds) || scope.deckIds.some(id => !s.decks.some(d => d.id === id)))) fail("Выбранная колода уже удалена.");
     if (scope.propositionIds !== undefined && !Array.isArray(scope.propositionIds)) fail("Недействительный выбор обзора.");
     if (scope.cueIds !== undefined && (!Array.isArray(scope.cueIds) || scope.cueIds.some(id => typeof id !== 'string'))) fail("Недействительный выбор сигнала: используйте множество идентификаторов сигнала.");
     const ds = scope.deckIds ? s.decks.filter(d => scope.deckIds.includes(d.id)) : s.decks;
@@ -496,15 +496,15 @@ function activate(ctx) {
     return active.filter(c => scope.cueIds.includes(c.id));
   }
   function validTicket(id, mustReveal = false, now = Date.now()) {
-    const t = tickets.get(id) ?? fail("Этот отзыв истек. Загрузите следующую карту.");
+    const t = tickets.get(id) ?? fail("Время на повторение истекло. Откройте следующую карточку.");
     const s = store.get(), p = prop(s, t.propositionId);
-    if (p.version !== t.version || reviewConfiguration(s.settings) !== t.settingsHash || scheduler.studyDay(now, s.settings.dayStart) !== t.day) fail("Этот обзор изменился в другом месте. Загрузите следующую карту.");
+    if (p.version !== t.version || reviewConfiguration(s.settings) !== t.settingsHash || scheduler.studyDay(now, s.settings.dayStart) !== t.day) fail("Данные повторения изменились. Откройте следующую карточку.");
     if (!isLocal(p) && !graphNow().propositions.some(n => n.id === p.id)) fail("Предложение больше не находится в графе.");
     const { ids } = scopeIds(s, t.scope);
-    if (!ids.includes(p.id)) fail("Выбор обзора изменился. Загрузите следующую карту.");
+    if (!ids.includes(p.id)) fail("Набор карточек для повторения изменился. Откройте следующую карточку.");
     const c = reviewCues(p, t.scope).find(c => c.id === t.cueId) ?? fail("Данная карта больше не доступна при выборе обзора.");
     if (mustReveal && !t.revealed) fail("Выясните ответ перед рейтингом.");
-    if (p.schedule.state === 0) { const d = deck(s, t.admittingDeckId); if (counts(s, now)[d.id] >= d.newLimit) fail("Для этой палубы достигнут новый предел предложения."); }
+    if (p.schedule.state === 0) { const d = deck(s, t.admittingDeckId); if (counts(s, now)[d.id] >= d.newLimit) fail("На сегодня достигнут лимит новых утверждений для этой колоды."); }
     else if (!scheduler.isDue(p.schedule, now, s.settings.dayStart)) fail("Это предложение не является должным.");
     return { t, p, c, s };
   }

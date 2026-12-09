@@ -742,7 +742,7 @@ export function AgentSection({
 				<ModelCatalogRefreshRow />
 				<SettingsRow
 					label={"Параллельные запросы вспомогательных агентов"}
-					hint={"Максимально одновременные запросы модели бэкграунд-работника. Прямые разговоры не ограничены."}
+					hint={"Сколько запросов вспомогательные агенты могут выполнять одновременно. Переписка с преподавателем в этот лимит не входит."}
 					testid="worker-request-concurrency-row"
 				>
 					<div
@@ -851,13 +851,13 @@ export function AgentSection({
 								: folders.length ? "Только перечисленные папки и подпапки."
 									: "Ограничено: папки не допускаются. Добавить папку для доступа."}>
 								<div className="flex items-center gap-2 text-xs">
-									<span>Ограничение на перечисленные папки</span>
-									<Toggle checked={restricted} label={"Ограничение на перечисленные папки"} onChange={(on) => onSectionChange(composeFileRestriction(effectiveAgent, on))} />
+									<span>Разрешить доступ только к указанным папкам</span>
+									<Toggle checked={restricted} label={"Разрешить доступ только к указанным папкам"} onChange={(on) => onSectionChange(composeFileRestriction(effectiveAgent, on))} />
 								</div>
 							</SettingsRow>
 							{fileAccessError && <p role="alert" data-testid="file-access-config-error" className="text-xs text-error">{fileAccessError}</p>}
 							<div className="flex gap-2 pl-3">
-								<input value={folderInput} aria-label={"Разрешенный путь папки"} data-testid="file-access-add" placeholder={"Абсолютный путь или ~/папка"}
+								<input value={folderInput} aria-label={"Путь к разрешённой папке"} data-testid="file-access-add" placeholder={"Абсолютный путь или ~/папка"}
 									onChange={(event) => { setFolderInput(event.target.value); setFolderError(null); }}
 									onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); addFolder(); } }}
 									className="min-w-0 flex-1 rounded-sm border border-border bg-background px-2 py-1 font-ui text-xs" />
@@ -954,12 +954,12 @@ export function AgentSection({
 					/>
 				</SettingsRow>
 				<SettingsRow
-					label={"Включите аргументацию в оценки токенов (только ответы OpenAI)"}
+					label={"Учитывать токены рассуждений при оценке длины ответа OpenAI"}
 					hint={"Используйте сохраненное использование выходного токена для учета повторных рассуждений в соответствии с моделями OpenAI Responses. Off использует исходную текстовую оценку."}
 					testid="compaction-row-reasoning"
 				>
 					<Toggle
-						label={"Включите аргументацию в оценки токенов (только ответы OpenAI)"}
+						label={"Учитывать токены рассуждений при оценке длины ответа OpenAI"}
 						checked={resolvedCompaction.includeReasoning}
 						onChange={(includeReasoning) => onCompactionChange({ ...compaction, includeReasoning })}
 					/>

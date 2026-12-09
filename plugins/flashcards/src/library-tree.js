@@ -89,7 +89,7 @@ export function mountLibraryTree({ ctx, container, signal, button, onReview, onP
       if (record.kind === 'deck') {
         if (!drafts.has(record.deck.id)) drafts.set(record.deck.id, { editing: false, value: '', saving: false, error: '' });
         draft = drafts.get(record.deck.id);
-        input = el('input', 'fc-tree-rename'); input.type = 'text'; input.setAttribute('aria-label', "Имя палубы");
+        input = el('input', 'fc-tree-rename'); input.type = 'text'; input.setAttribute('aria-label', "Название колоды");
         error = el('span', 'fc-tree-rename-error'); error.setAttribute('role', 'alert');
         const commit = async () => {
           if (!live() || mountSignal.aborted || !draft.editing || draft.saving) return;
@@ -116,7 +116,7 @@ export function mountLibraryTree({ ctx, container, signal, button, onReview, onP
       if (!record.archive && record.kind !== 'archive') {
         const more = el('span', 'fc-tree-more'); root.append(more);
         if (record.kind === 'deck' || record.kind === 'proposition') {
-          const label = record.kind === 'deck' ? "Создать карту" : "Добавить подсказку";
+          const label = record.kind === 'deck' ? "Создать карточку" : "Добавить подсказку";
           button(more, label, run(() => record.kind === 'deck' ? onCreateCard(record.deck) : onCreateCue(record.p, record.deck)), mountSignal, { icon: plusIcon, iconOnly: true, size: 'icon-sm', variant: 'ghost', title: label });
         }
         const actionsLabel = `${record.kind === 'deck' ? 'Deck' : record.kind === 'proposition' ? 'Proposition' : "Подсказка"} actions`;
@@ -125,8 +125,8 @@ export function mountLibraryTree({ ctx, container, signal, button, onReview, onP
       function refresh() {
         const title = record.kind === 'deck' ? record.deck.name : record.kind === 'proposition' ? record.p.name : record.kind === 'cue' ? record.cue.question.replace(/\s+/g, ' ').trim() || "Подсказка" : "Архив";
         label.textContent = title;
-        label.title = record.kind === 'proposition' ? record.p.statement || title : record.kind === 'deck' ? "Переименовать палубу" : title;
-        metadata.textContent = record.kind === 'proposition' ? `${record.p.cues.filter(c => !c.deleted).length} сигнал` : '';
+        label.title = record.kind === 'proposition' ? record.p.statement || title : record.kind === 'deck' ? "Переименовать колоду" : title;
+        metadata.textContent = record.kind === 'proposition' ? `Вопросов: ${record.p.cues.filter(c => !c.deleted).length}` : '';
         if (draft) {
           label.hidden = draft.editing;
           if (draft.editing) { if (input.parentElement !== labelSlot) labelSlot.prepend(input); if (input.value !== draft.value) input.value = draft.value; }
@@ -143,7 +143,7 @@ export function mountLibraryTree({ ctx, container, signal, button, onReview, onP
     if (records.has(key)) Object.assign(records.get(key), data); else records.set(key, data);
     return content(key);
   }
-  let tree = ctx.ui.mountTree(inner, { label: "Библиотека Flashcards", header: "Имя", rows: [], columns: [
+  let tree = ctx.ui.mountTree(inner, { label: "Библиотека карточек", header: "Имя", rows: [], columns: [
     { key: 'propositions', header: "Предложения", width: '6.5rem', align: 'right' },
     { key: 'due', header: "Из-за", width: '3rem', align: 'right' },
     { key: 'new', header: "Новый сегодня", width: '6rem', align: 'right' },
@@ -183,7 +183,7 @@ export function mountLibraryTree({ ctx, container, signal, button, onReview, onP
     }
     tree.update({ rows });
     for (const [key, refresh] of mounted) if (seen.has(key)) refresh();
-    empty.textContent = rows.length ? '' : query ? "Никаких совпадающих карточек." : "Пока никаких карточек. Выберите знания или загрузите файл выше, чтобы генерировать первые сигналы.";
+    empty.textContent = rows.length ? '' : query ? "По запросу не найдено карточек." : "Пока никаких карточек. Выберите знания или загрузите файл выше, чтобы генерировать первые сигналы.";
     empty.hidden = !!rows.length;
     onSelection(selection());
   }

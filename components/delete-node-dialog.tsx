@@ -58,7 +58,7 @@ export function DeleteNodeBody({
 			className="w-[32rem] max-w-[calc(100vw-2rem)] rounded-xl border bg-card p-5 shadow-xl"
 		>
 			<h2 className="text-sm font-semibold text-destructive">
-				{folders.length > 0 ? (nodes.length > 0 ? "Удалить узлы и удалить пустые папки?" : "Удалить пустые папки?") : nodes.length === 1 ? "Удалить узел?" : `Удалить ${nodes.length} Узлы?`}
+				{folders.length > 0 ? (nodes.length > 0 ? "Удалить узлы и пустые папки?" : "Удалить пустые папки?") : nodes.length === 1 ? "Удалить узел?" : `Удалить выбранные узлы (${nodes.length})?`}
 			</h2>
 			{/* The node name(s) below the title in JetBrains Mono (owner,
 			    2026-09-24): the name is the payload — mono suits it, and
@@ -77,18 +77,18 @@ export function DeleteNodeBody({
 				) : (
 					<code data-testid="node-names-code" className="font-mono text-sm text-foreground">
 						{nodes.slice(0, 8).map((n) => n.name).join(", ")}
-						{nodes.length > 8 ? `и ${nodes.length - 8} больше` : ""}
+						{nodes.length > 8 ? `, и ещё ${nodes.length - 8}` : ""}
 					</code>
 				)}
 			</div>
 			{folders.length > 0 && <p className="mt-2 text-sm" data-testid="folder-removal-names">Пустые папки: {folders.map((f) => f.name).join(", ")}</p>}
 			{nodes.length > 0 && <p className="mt-2 text-sm text-muted-foreground" data-testid="node-permanence-line">
 				{nodes.length === 1
-					? "Это навсегда удаляет узел — это не может быть отменено."
-					: `Это навсегда устраняет все ${nodes.length} Узлы — это не может быть отменено.`}
+					? "Узел будет удалён навсегда."
+					: `Все выбранные узлы будут удалены навсегда.`}
 			</p>}
 			<p className="mt-2 text-xs text-muted-foreground" data-testid="folder-removal-explanation">
-				{folders.length > 0 ? "Удалены только названные пустые папки. " : ""}Сеансы, импортные исходные записи и непустые папки хранятся.
+				{folders.length > 0 ? "Будут удалены перечисленные пустые папки. " : ""}Занятия, импортированные источники и непустые папки сохранятся.
 			</p>
 			{failure && (
 				<div

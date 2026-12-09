@@ -97,7 +97,7 @@ export function CommunityPluginBrowser({ onClose, onInstall, onUninstall, onOpen
 			<div className="flex h-14 shrink-0 items-center gap-5 border-b border-border px-5" data-testid="community-plugin-list-header">
 				<div className="relative min-w-0 flex-1">
 					<Search aria-hidden="true" className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-					<input ref={searchRef} type="search" aria-label={"Поисковые плагины"} placeholder={"Поиск плагинов…"} spellCheck={false} value={query} onChange={event => setQuery(event.target.value)}
+					<input ref={searchRef} type="search" aria-label={"Поиск плагинов"} placeholder={"Поиск плагинов…"} spellCheck={false} value={query} onChange={event => setQuery(event.target.value)}
 						className="h-8 w-full rounded-lg border border-border bg-background pr-2 pl-8 text-xs outline-none placeholder:text-muted-foreground focus:border-ring" />
 				</div>
 				{selected ? <Button type="button" variant="ghost" size="icon-xs" aria-label={"Вернуться в Каталог"} title={"Вернуться в Каталог"} className="size-7 shrink-0 rounded-sm text-muted-foreground hover:text-foreground" onClick={back}><PanelRightClose aria-hidden="true" className="size-4" /></Button> : <CloseBrowse onClose={onClose} />}
@@ -106,7 +106,7 @@ export function CommunityPluginBrowser({ onClose, onInstall, onUninstall, onOpen
 				{problem && <div role="alert" className="space-y-2 text-sm text-destructive"><p>{problem}</p><Button type="button" variant="outline" size="sm" onClick={() => { setProblem(null); setCatalog(null); retry(n => n + 1); }}>Обновить Browse</Button></div>}
 				{!selected && <CatalogOperationStatus operation={operation} />}
 				{!catalog && !problem && <p role="status" className="text-sm text-muted-foreground">Загрузка плагинов сообщества...</p>}
-				{visible?.length === 0 && <p role="status" className="text-sm text-muted-foreground">Никаких плагинов.</p>}
+				{visible?.length === 0 && <p role="status" className="text-sm text-muted-foreground">По вашему запросу плагинов не найдено.</p>}
 				<div className={cn("grid shrink-0 gap-3", !selected && "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4")}>
 					{visible?.map(({ listing }) => {
 						const active = selected?.listing.id === listing.id;
@@ -134,7 +134,7 @@ export function CommunityPluginBrowser({ onClose, onInstall, onUninstall, onOpen
 }
 
 function CloseBrowse({ onClose }: { onClose: () => void }) {
-	return <Button type="button" size="icon-xs" variant="ghost" aria-label={"Близкий просмотр"} title={"Закрыть"} className="size-7 shrink-0 rounded-sm text-muted-foreground hover:text-foreground" onClick={onClose}><X aria-hidden="true" className="size-3.5" /></Button>;
+	return <Button type="button" size="icon-xs" variant="ghost" aria-label={"Закрыть каталог"} title={"Закрыть"} className="size-7 shrink-0 rounded-sm text-muted-foreground hover:text-foreground" onClick={onClose}><X aria-hidden="true" className="size-3.5" /></Button>;
 }
 
 function PluginDetails({ offer, plugin, operation, actionCurrent, onInstall, onUninstall, onOpenSettings }: { offer: CommunityOffer; plugin?: FrontendPlugin; operation?: CatalogOperation; actionCurrent: boolean; onInstall: (offer: CommunityOffer) => void; onUninstall: (plugin: FrontendPlugin) => void; onOpenSettings: (id: string) => void }) {
@@ -165,7 +165,7 @@ function PluginDetails({ offer, plugin, operation, actionCurrent, onInstall, onU
 			{plugin?.error && <p role="alert" className="break-words font-prose text-sm text-destructive">{plugin.error}</p>}
 			<div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
 				<a className={pluginLinkClass} href={source} target="_blank" rel="noreferrer">Источник</a>
-				<a className={pluginLinkClass} href={`${source}/issues`} target="_blank" rel="noreferrer">Плагинные баги</a>
+				<a className={pluginLinkClass} href={`${source}/issues`} target="_blank" rel="noreferrer">Ошибки плагина</a>
 				<a className={pluginLinkClass} href={communityListingReport(listing)} target="_blank" rel="noreferrer">Проблема листинга</a>
 				<a className={pluginLinkClass} href={COMMUNITY_SECURITY_URL} target="_blank" rel="noreferrer">Вопросы безопасности доклада</a>
 			</div>

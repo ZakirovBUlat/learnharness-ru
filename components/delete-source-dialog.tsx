@@ -11,19 +11,19 @@ export function DeleteSourceBody({ sources, folders, deleteSessions, onDeleteSes
 }) {
 	const chats = sources.filter((s) => s.kind === "chat");
 	const names = [...sources.map((s) => s.label ?? s.id), ...folders.map((f) => f.name)];
-	const frame = <div role="dialog" aria-modal="true" aria-label={"Исключить источники"} data-testid="delete-source-dialog"
+	const frame = <div role="dialog" aria-modal="true" aria-label={"Удалить источники"} data-testid="delete-source-dialog"
 		onClick={(e) => e.stopPropagation()} className="w-[32rem] max-w-[calc(100vw-2rem)] rounded-xl border bg-card p-5 shadow-xl">
 		<h2 className="text-sm font-semibold text-destructive">Удалить выбранные источники и папки?</h2>
-		<p className="mt-1.5 font-mono text-sm" data-testid="source-deletion-names">{names.slice(0, 8).join(", ")}{names.length > 8 ? `и ${names.length - 8} больше` : ""}</p>
+		<p className="mt-1.5 font-mono text-sm" data-testid="source-deletion-names">{names.slice(0, 8).join(", ")}{names.length > 8 ? `, и ещё ${names.length - 8}` : ""}</p>
 		{sources.length > 0 && <p className="mt-2 text-sm text-muted-foreground" data-testid="source-deletion-contributions">
-			Устраняет вклад этих источников в предложения и цепи рассуждений.Знание, поддерживаемое другими источниками, выживает; знание, поддерживаемое только этими источниками, удаляется.
+			Из графа исчезнут утверждения и цепочки рассуждений, основанные только на этих источниках. Сведения из других источников сохранятся.
 		</p>}
-		<p className="mt-2 text-xs text-muted-foreground">Импортные исходные записи удаляются, но оригинальные файлы на диске никогда не изменяются.Выбранные папки удаляются только при пустом; папки, необходимые для сохраненных сеансов, остаются.</p>
+		<p className="mt-2 text-xs text-muted-foreground">Исходные файлы останутся на диске. Из выбранных папок будут удалены только пустые.</p>
 		{chats.length > 0 && <label className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-lg border border-border/60 px-4 py-3">
 			<input type="checkbox" data-testid="delete-source-sessions" checked={deleteSessions} disabled={busy}
 				onChange={(e) => onDeleteSessions(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-primary" />
-			<span className="min-w-0"><span className="block text-sm">Также удалите {chats.length} выбранный {chats.length === 1 ? "session" : "sessions"}</span>
-				<span className="mt-1 block text-xs text-muted-foreground">Бесконтрольно, разговоры остаются в их текущих папках и могут быть извлечены снова. В любом случае, их вклады в график и охват извлечения очищаются. Проверка этого также навсегда удаляет их сообщения и фоновые задания.</span>
+			<span className="min-w-0"><span className="block text-sm">Удалить также выбранные занятия ({chats.length})</span>
+				<span className="mt-1 block text-xs text-muted-foreground">По умолчанию переписка останется в своих папках, и её можно будет обработать заново. Включите эту опцию, чтобы навсегда удалить сообщения и фоновые задачи этих занятий.</span>
 			</span>
 		</label>}
 		{failure && <p role="alert" data-testid="source-delete-failure" className="mt-3 text-xs text-foreground">{failure}</p>}

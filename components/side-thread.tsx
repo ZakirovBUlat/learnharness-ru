@@ -31,7 +31,7 @@ export function createSideQuestionActions({ open }: { open: (args: SideThreadOpe
 	}];
 }
 export function sideThreadPlaceholder(state: SideThreadState): string {
-	return state.pendingPassage ? "Спросите об этом проходе..." : state.messages.length ? "Задайте уточняющий вопрос…" : "Задайте побочный вопрос...";
+	return state.pendingPassage ? "Спросите об этом проходе..." : state.messages.length ? "Задайте уточняющий вопрос…" : "Задать дополнительный вопрос...";
 }
 export interface SideThreadHandlers {
 	dictation?: { phase: DictationPhase; active: boolean; blocked: boolean; error: string | null; levelRef?: { current: number }; toggle: () => void; finish: () => Promise<void> };
@@ -95,7 +95,10 @@ export function SideThreadBody({ state, chatId, draft, readDraft, dictation, onD
 	}, [state.messages, state.streamText]);
 	const submit = async () => {
 		if (state.answering || !isInteractionScopeEligible(inputRef.current, controller)) return;
-		if (dictation?.active) await dictation.finish();
+		if (dictation?.active) {
+			try { await dictation.finish(); }
+			catch { return; } // Keep the draft and inline dictation error.
+		}
 		if (!isInteractionScopeEligible(inputRef.current, controller)) return;
 		// A dictation flush updates the saved draft synchronously, before
 		// React commits its new prop. Never submit the pre-flush local text.
@@ -119,12 +122,12 @@ export function SideThreadBody({ state, chatId, draft, readDraft, dictation, onD
 				data-testid="side-thread-header" onPointerDown={onDragStart}>
 				{onDragStart && <GripVertical aria-hidden="true" className="-ml-1 size-3.5 text-muted-foreground" />}
 				<MessageCircleQuestion aria-hidden="true" className="size-3.5 text-muted-foreground" />
-				<span className="flex-1 font-ui text-xs text-muted-foreground">Побочный вопрос</span>
-				<Button type="button" size="icon-xs" variant="ghost" aria-label={state.mode === "popover" ? "Диалог на стороне дока" : "Беседа на плаву"}
+				<span className="flex-1 font-ui text-xs text-muted-foreground">Дополнительный вопрос</span>
+				<Button type="button" size="icon-xs" variant="ghost" aria-label={state.mode === "popover" ? "Закрепить дополнительный чат" : "Открыть чат в плавающем окне"}
 					title={state.mode === "popover" ? "Пин в сторону" : "Развернуть на плаву"} onClick={state.mode === "popover" ? onExpand : onFloat}>
 					{state.mode === "popover" ? <Pin aria-hidden="true" /> : <PinOff aria-hidden="true" />}
 				</Button>
-				<Button type="button" size="icon-xs" variant="ghost" aria-label={"Близкая сторона разговора"} title={"Закрыть"} onClick={onClose}><X aria-hidden="true" /></Button>
+				<Button type="button" size="icon-xs" variant="ghost" aria-label={"Закрыть дополнительный чат"} title={"Закрыть"} onClick={onClose}><X aria-hidden="true" /></Button>
 			</div>
 			<div ref={scrollRef} data-side-scroll="" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto font-prose">
 				{state.messages.map((message) => (
@@ -140,7 +143,7 @@ export function SideThreadBody({ state, chatId, draft, readDraft, dictation, onD
 				</div>}
 				{state.error && <p role="alert" className="text-xs text-destructive">{state.error}</p>}
 				{!state.answering && (last?.role === "user" || (last?.role === "assistant" && last.error !== undefined)) && (
-					<button type="button" className="self-start font-ui text-xs text-muted-foreground hover:text-foreground" onClick={() => void onAsk("", true)}>Ответ на повтор</button>
+					<button type="button" className="self-start font-ui text-xs text-muted-foreground hover:text-foreground" onClick={() => void onAsk("", true)}>Отправить ответ ещё раз</button>
 				)}
 			</div>
 			<div className="flex flex-col gap-1.5 font-prose">
@@ -151,7 +154,7 @@ export function SideThreadBody({ state, chatId, draft, readDraft, dictation, onD
 				{dictation?.error && <p role="alert" className="font-ui text-xs text-destructive">{dictation.error}</p>}
 				<div className="flex items-end gap-1.5">
 					<div data-testid="side-composer-surface" className="relative min-w-0 flex-1 rounded-[10px] border bg-card focus-within:border-primary/50">
-					<Textarea ref={inputRef} aria-label={"Побочный вопрос"} data-testid="side-thread-input" className="min-h-9 resize-none border-0 bg-transparent pr-14 font-prose text-sm shadow-none focus-visible:ring-0 dark:bg-transparent" rows={1}
+					<Textarea ref={inputRef} aria-label={"Дополнительный вопрос"} data-testid="side-thread-input" className="min-h-9 resize-none border-0 bg-transparent pr-14 font-prose text-sm shadow-none focus-visible:ring-0 dark:bg-transparent" rows={1}
 						value={question} maxLength={SIDE_QUESTION_MAX_CHARS} placeholder={sideThreadPlaceholder(state)} onChange={(event) => changeDraft(event.target.value)}
 						onKeyDown={(event) => {
 							if (event.nativeEvent.isComposing || !isInteractionScopeEligible(inputRef.current, controller)) return;
@@ -161,14 +164,14 @@ export function SideThreadBody({ state, chatId, draft, readDraft, dictation, onD
 					{dictation && <div className="absolute right-1 bottom-1 flex h-7 items-center gap-1">
 						{dictation.phase === "recording" && <SideInputMeter levelRef={dictation.levelRef} />}
 						<button type="button" data-testid="side-dictation-toggle"
-						aria-label={dictation.active ? "Стоп боковой диктант" : "Начало боковой диктовки"} aria-pressed={dictation.active}
-						title={dictation.error ?? (dictation.active ? "Стоп боковой диктант" : "Побочный вопрос Диктата")}
+						aria-label={dictation.active ? "Завершить диктовку вопроса" : "Продиктовать вопрос"} aria-pressed={dictation.active}
+						title={dictation.error ?? (dictation.active ? "Завершить диктовку вопроса" : "Дополнительный вопрос Диктата")}
 						disabled={dictation.blocked || dictation.phase === "stopping"} onClick={dictation.toggle}
 						className={`flex size-7 items-center justify-center rounded-md transition-colors disabled:opacity-40 ${dictation.active ? "bg-error/15 text-error" : "text-muted-foreground hover:bg-accent hover:text-foreground"}`}>
 						<Mic aria-hidden="true" className="size-3.5" />
 					</button></div>}
 					</div>
-					<button type="button" aria-label={state.answering ? "Стоп побочный ответ" : "Отправьте побочный вопрос"}
+					<button type="button" aria-label={state.answering ? "Остановить ответ" : "Отправить дополнительный вопрос"}
 						disabled={!state.answering && !question.trim() && !dictation?.active} onClick={state.answering ? onStop : () => void submit()}
 						className={`flex size-9 shrink-0 items-center justify-center rounded-[10px] transition-colors ${state.answering ? "bg-secondary text-foreground hover:bg-accent" : "bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-40"}`}>
 						{state.answering ? <Square aria-hidden="true" className="size-4" /> : <CornerDownLeft aria-hidden="true" className="size-5" />}
@@ -275,7 +278,7 @@ export function SideThreadPopover({ state, chatId, composer, ...handlers }: { st
 	};
 	const style: React.CSSProperties = frame ? { left: frame.x, top: frame.y, width: frame.width, height: frame.height }
 		: placement ? { ...placement.style, maxHeight: placement.maxHeight } : { left: 0, top: 0, visibility: "hidden" };
-	return <div ref={boxRef} role="dialog" aria-label={"Побочный вопрос"} data-testid="side-thread-popover"
+	return <div ref={boxRef} role="dialog" aria-label={"Дополнительный вопрос"} data-testid="side-thread-popover"
 		style={{ position: "fixed", zIndex: 60, ...style }} className="lh-no-drag flex flex-col overflow-hidden rounded-xl border bg-background/50 p-3 text-sm shadow-xl backdrop-blur-[18px]">
 		<SideThreadBody key={state.threadId} state={state} chatId={chatId} {...handlers} onDragStart={startDrag} />
 		{RESIZE_HANDLES.map(({ edge, className }) => <div key={edge} aria-hidden="true" data-side-resize={edge}
@@ -284,5 +287,5 @@ export function SideThreadPopover({ state, chatId, composer, ...handlers }: { st
 	</div>;
 }
 export function SideThreadPanel({ children }: { children: ReactNode }) {
-	return <aside aria-label={"Побочный вопрос"} data-testid="side-thread-panel" className="flex w-[22rem] shrink-0 flex-col border-l border-border bg-background p-3">{children}</aside>;
+	return <aside aria-label={"Дополнительный вопрос"} data-testid="side-thread-panel" className="flex w-[22rem] shrink-0 flex-col border-l border-border bg-background p-3">{children}</aside>;
 }

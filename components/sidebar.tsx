@@ -227,11 +227,11 @@ export function SidebarToggle() {
 				open ? "w-0 -mr-3" : "w-9 mr-0 lh-closed-toggle",
 			)}
 		>
-			<Hint label={"Открытая боковая панель"} action="toggle-sidebar">
+			<Hint label={"Показать боковую панель"} action="toggle-sidebar">
 			<Button
 				variant="ghost"
 				size="icon"
-				aria-label={"Открытая боковая панель"}
+				aria-label={"Показать боковую панель"}
 				aria-hidden={open}
 				tabIndex={open ? -1 : 0}
 				onClick={toggle}
@@ -294,7 +294,7 @@ function sessionMeta(chat: ChatListItem): string {
 	if (chat.compacting) return `Компактный контекст · ${timeAgo(chat.updatedAt)}`;
 	if (chat.pendingQuestion) return `В ожидании входа · ${timeAgo(chat.updatedAt)}`;
 	if ((chat.kind ?? "teach") === "practice" && chat.pendingProblem) {
-		return `Проблема ожидания · ${timeAgo(chat.updatedAt)}`;
+		return `Задача ждёт ответа · ${timeAgo(chat.updatedAt)}`;
 	}
 	if (chat.busy) return "Работать...";
 	return timeAgo(chat.updatedAt);
@@ -855,11 +855,11 @@ function SessionsSidebar() {
 							<LhMark className="size-6" />
 						</Link>
 					</Hint>
-					<Hint label={"Близкая боковая панель"} action="toggle-sidebar">
+					<Hint label={"Скрыть боковую панель"} action="toggle-sidebar">
 						<Button
 							variant="ghost"
 							size="icon"
-							aria-label={"Близкая боковая панель"}
+							aria-label={"Скрыть боковую панель"}
 							onClick={toggle}
 							className="lh-no-drag"
 						>
@@ -879,7 +879,7 @@ function SessionsSidebar() {
 					>
 						<PlusIcon className="size-3 shrink-0" />
 						<span className="min-w-0 truncate">Обучение</span>
-						<span className="sr-only">Создать новую учебную сессию</span>
+						<span className="sr-only">Начать учебное занятие</span>
 					</button>
 					<button
 						type="button"
@@ -890,7 +890,7 @@ function SessionsSidebar() {
 					>
 						<DumbbellIcon className="size-3 shrink-0" />
 						<span className="min-w-0 truncate">Практика</span>
-						<span className="sr-only">Создать новую практику</span>
+						<span className="sr-only">Начать практическое занятие</span>
 					</button>
 				</PluginSidebarActions>
 
@@ -1021,12 +1021,12 @@ function SessionsSidebar() {
 						<div className="px-4 py-4 text-xs text-muted-foreground">Загрузка...</div>
 					) : rows.length === 0 && (
 						<div className="px-4 py-4 text-xs text-muted-foreground">
-							{query.trim() ? "Никаких сессий." : "Здесь пока нет занятий."}
+							{query.trim() ? "По запросу не найдено занятий." : "Здесь пока нет занятий."}
 						</div>
 					)}
 					{/* Empty space below the list: drop here to move out of all folders. */}
 					{organization && (
-						<div data-testid="sidebar-root-drop" aria-label={"Переместить внешние папки"} data-drop-active={folderDrop.dropTarget === null}
+						<div data-testid="sidebar-root-drop" aria-label={"Переместить из папки на верхний уровень"} data-drop-active={folderDrop.dropTarget === null}
 							className={cn("min-h-16 flex-1 transition-colors", folderDrop.dropTarget === null && "bg-accent/30")}
 							{...folderDrop.dropProps(null)} />
 					)}

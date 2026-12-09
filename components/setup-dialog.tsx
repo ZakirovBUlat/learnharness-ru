@@ -378,7 +378,7 @@ function OpenSetupDialog({ onClose, onDone }: SetupDialogProps) {
 		setKeySaving(false);
 		if (!res || !res.ok) {
 			const body = (await res?.json().catch(() => ({}))) as { error?: string } | undefined;
-			setKeyError(res ? (body?.error ?? `Спасти не удалось${res.status})`) : "Проверь связь и попробуй еще раз.");
+			setKeyError(res ? (body?.error ?? `Не удалось сохранить (код ${res.status})`) : "Проверьте соединение и попробуйте ещё раз.");
 			return;
 		}
 		setKeyProvider(null);
@@ -407,7 +407,7 @@ function OpenSetupDialog({ onClose, onDone }: SetupDialogProps) {
 		}).catch(() => null);
 		if (!res || !res.ok) {
 			setSaving(false);
-			setError(res ? `Спасти не удалось: ${(await res.json().catch(() => ({}))).error ?? res.status}` : "Проверь связь и попробуй еще раз.");
+			setError(res ? `Не удалось сохранить: ${(await res.json().catch(() => ({}))).error ?? res.status}` : "Проверьте соединение и попробуйте ещё раз.");
 			return;
 		}
 		notifySettingsSaved("models");
@@ -463,7 +463,7 @@ function OpenSetupDialog({ onClose, onDone }: SetupDialogProps) {
 				) : (
 					<div className="flex flex-col gap-4 overflow-y-auto px-6 py-5" data-testid="setup-stage-pickers">
 						<p className="text-xs text-muted-foreground">
-							Выберите модель для каждого яруса. Все три необходимы, прежде чем чаты могут начаться.
+							Чтобы начать занятие, выберите модели для трёх задач: основной диалог, фоновые запросы и работа с изображениями.
 						</p>
 						{SLOT_ORDER.map((slot) => {
 							const entry = picked[slot];
@@ -543,7 +543,7 @@ function OpenSetupDialog({ onClose, onDone }: SetupDialogProps) {
 															}));
 															setOpenMenu(null);
 														}}
-														footer={slotCatalog && slotCatalog.length === 0 && slot === "vision" ? "Никаких моделей с возможностью создания изображений. Добавьте ключ провайдера с доступом к модели видения." : undefined}
+														footer={slotCatalog && slotCatalog.length === 0 && slot === "vision" ? "Нет моделей, которые могут анализировать изображения. Добавьте ключ провайдера с доступом к такой модели." : undefined}
 													/>
 												</MenuShell>
 											)}

@@ -63,7 +63,7 @@ export function PhaseDivider({ phase, nodeCount }: { phase: Phase3; nodeCount?: 
 	if (phase === "probe") return null;
 	const label =
 		phase === "plan" && nodeCount
-			? `План ${nodeCount} узел${nodeCount === 1 ? "" : "s"}`
+			? `Узлов в плане: ${nodeCount}`
 			: CHIP_LABEL[phase];
 	return (
 		<div className="my-4 flex w-full items-center gap-3" data-testid={`phase-divider-${phase}`}>

@@ -181,9 +181,9 @@ export function AnsweredCard({ answer: savedAnswer, input, toolCallId }: { answe
 					(answer.dontKnow ? (
 						<StatusBadge text={"не знал"} />
 					) : answer.correct ? (
-						<StatusBadge text={"исправлять"} color="var(--lh-success)" />
+						<StatusBadge text={"Верно"} color="var(--lh-success)" />
 					) : (
-						<StatusBadge text={"неправильно"} color="var(--lh-error)" />
+						<StatusBadge text={"Неверно"} color="var(--lh-error)" />
 					))}
 			</div>
 			<div ref={questionTextRef} className="mb-3 font-medium">
@@ -317,7 +317,7 @@ export function AnsweredCard({ answer: savedAnswer, input, toolCallId }: { answe
 						onClick={() => setWhyOpen((v) => !v)}
 						className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
 					>
-						{whyOpen ? "Прячьтесь почему" : "Почему"}
+						{whyOpen ? "Скрыть пояснение" : "Почему"}
 					</button>
 					{whyOpen && (
 						<div className="mt-1.5 rounded-lg bg-muted py-2 text-sm text-foreground/50">

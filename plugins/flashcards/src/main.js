@@ -14,7 +14,7 @@ const generationSummary = (source, tokens) => `${source} (приблизител
 const uuid = () => crypto.randomUUID();
 const flashcardsIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 4h12a1 1 0 0 1 1 1v12"/><rect x="3" y="8" width="14" height="13" rx="2"/><path d="M6 12h8M6 16h5"/></svg>';
 const trashIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg>';
-const deletionBlocked = "Подождите, пока поколение закончит или отменит его, прежде чем удалять контент.";
+const deletionBlocked = "Перед удалением дождитесь окончания генерации карточек или отмените её.";
 const activeBatch = batch => batch && ['running', 'pending', 'queued', 'cancelling'].includes(batch.status);
 function lifetime(...parents) {
   const controller = new AbortController();
@@ -109,7 +109,7 @@ export function activate(ctx) {
       const preflight = await ctx.call('preflight', { propositionIds: [...propositionIds] });
       if (signal.aborted) return;
       const requestId = uuid();
-      dialog("Создание flashcards", signal, ({ root, actions, signal: ds, run, close }) => {
+      dialog("Создать карточки", signal, ({ root, actions, signal: ds, run, close }) => {
         root.append(el('p', 'fc-muted', generationSummary(`${preflight.propositionCount} предложения`, preflight.estimatedTokens)));
         button(actions, "Начать", run(async () => { if (await mutate('start-generation', { preflightId: preflight.id, requestId }, ds)) close(); }), ds, { variant: 'default' });
       });
@@ -117,7 +117,7 @@ export function activate(ctx) {
   }
   function confirmFileGeneration(preflight, notices, signal, onStarted) {
     const requestId = uuid();
-    dialog("Создание flashcards", signal, ({ root, actions, signal: ds, run, close }) => {
+    dialog("Создать карточки", signal, ({ root, actions, signal: ds, run, close }) => {
       root.append(el('p', 'fc-muted fc-file-name', generationSummary(preflight.name, preflight.estimatedTokens)));
       for (const notice of notices) root.append(el('p', 'fc-muted', notice));
       button(actions, "Начать", run(async () => {
@@ -129,13 +129,13 @@ export function activate(ctx) {
   }
   function cueFields(root, cue = {}) {
     return {
-      question: field(root, "Вопрос (Маркдаун)", cue.question, 'textarea'),
-      answer: field(root, "Ответ (Маркдаун)", cue.answer, 'textarea'),
+      question: field(root, "Вопрос (Markdown)", cue.question, 'textarea'),
+      answer: field(root, "Ответ (Markdown)", cue.answer, 'textarea'),
     };
   }
   function createCard(deck, proposition, signal, onCreated) {
     const requestId = uuid();
-    dialog(proposition ? "Добавить подсказку" : "Создать карту", signal, ({ root, actions, signal: ds, run, close }) => {
+    dialog(proposition ? "Добавить подсказку" : "Создать карточку", signal, ({ root, actions, signal: ds, run, close }) => {
       const name = proposition ? null : field(root, "Имя", '');
       const { question, answer } = cueFields(root);
       button(actions, "Сохранить", run(async () => {
@@ -164,7 +164,7 @@ export function activate(ctx) {
     const request = { ...structuredClone(scope), revision: state.revision, requestId: uuid() };
     dialog("Удалить карточки?", signal, ({ root, actions, signal: ds, run, close }) => {
       const description = el('div', 'fc-muted fc-delete-description'); root.append(description);
-      markdown(description, `${count} ${count === 1 ? 'cue' : 'cues'} Цели без остающихся сигналов и их графики будут удалены. Сохраняется статистика прошлых обзоров. Данные графика обучения неизменны.`, ds);
+      markdown(description, `Будет удалено вопросов: ${count}. Утверждения без вопросов и их расписания повторений также будут удалены. Статистика прошлых повторений и граф знаний сохранятся.`, ds);
       const label = el('label', 'fc-check'), emptyDecks = el('input'); emptyDecks.type = 'checkbox'; emptyDecks.checked = true;
       label.append(emptyDecks, document.createTextNode("Удалить пустые колоды тоже")); root.append(label);
       const note = el('p', 'fc-muted'); root.append(note);
@@ -197,13 +197,13 @@ export function activate(ctx) {
     }, "Закрыть");
   }
   function memberships(proposition, state, signal) {
-    dialog("Принадлежность к колодам", signal, ({ root, actions, signal: ds, run, close }) => {
-      root.append(el('p', 'fc-muted', "Членство имеет одинаковые сигналы, расписание и историю. Держите хотя бы одну колоду."));
+    dialog("Колоды этой карточки", signal, ({ root, actions, signal: ds, run, close }) => {
+      root.append(el('p', 'fc-muted', "У одной карточки общее расписание и история повторений во всех колодах. Оставьте её хотя бы в одной колоде."));
       const choices = state.decks.map(deck => {
         const label = el('label', 'fc-check'), input = el('input'); input.type = 'checkbox'; input.checked = proposition.memberships.includes(deck.id);
         label.append(input, document.createTextNode(deck.name)); root.append(label); return { id: deck.id, input };
       });
-      button(actions, "Сохранить членство", run(async () => {
+      button(actions, "Сохранить выбор колод", run(async () => {
         const deckIds = choices.filter(choice => choice.input.checked).map(choice => choice.id);
         if (!deckIds.length) throw new Error("Выберите хотя бы одну колоду.");
         if (await mutate('set-memberships', { propositionId: proposition.id, deckIds }, ds)) close();
@@ -212,7 +212,7 @@ export function activate(ctx) {
   }
   function editDeck(deck, signal) {
     dialog(deck ? "Настройки колоды" : "Создать колоду", signal, ({ root, actions, signal: ds, run, close }) => {
-      const name = field(root, "Имя палубы", deck?.name || ''), limit = deck ? field(root, "Новые предложения в день", deck.newLimit, 'number') : null;
+      const name = field(root, "Название колоды", deck?.name || ''), limit = deck ? field(root, "Новых утверждений в день", deck.newLimit, 'number') : null;
       if (limit) { limit.min = '0'; limit.step = '1'; }
       button(actions, deck ? "Сохранить" : "Создать", run(async () => {
         if (!name.value.trim()) throw new Error("Введите название колоды.");
@@ -220,7 +220,7 @@ export function activate(ctx) {
         if (await mutate(deck ? 'save-deck' : 'create-deck', input, ds)) close();
       }), ds, { variant: 'default' });
       if (deck) {
-        const deletion = button(actions, "Удалить палубу...", () => { close(); deleteContents({ deckIds: [deck.id] }, signal); }, ds, { variant: 'destructive' });
+        const deletion = button(actions, "Удалить колоду…", () => { close(); deleteContents({ deckIds: [deck.id] }, signal); }, ds, { variant: 'destructive' });
         observe(current => { if (!current) return; const blocked = !!activeBatch(current.batch); deletion.update({ disabled: blocked, title: blocked ? deletionBlocked : undefined }); }, ds);
       }
     });
@@ -254,7 +254,7 @@ export function activate(ctx) {
     const deckPanel = el('section', 'fc-deck-panel'), deckToolbar = el('div', 'fc-deck-toolbar');
     deckPanel.setAttribute('aria-label', "Колоды");
     const searchLabel = el('label', 'fc-search'), search = el('input', 'fc-input');
-    search.type = 'search'; search.placeholder = "Поисковые колоды, предложения и сигналы"; search.setAttribute('aria-label', "Поиск флеш-карт"); searchLabel.append(search);
+    search.type = 'search'; search.placeholder = "Поиск по колодам, утверждениям и вопросам"; search.setAttribute('aria-label', "Поиск карточек"); searchLabel.append(search);
     const batchArea = el('div'), selectionActions = el('div', 'fc-actions fc-selection-actions'), selectionCount = el('span', 'fc-muted'), treeSlot = el('div', 'fc-tree');
     const scopeActions = el('div', 'fc-actions fc-scope-actions'), selectionSummary = el('div', 'fc-selection-summary');
     selectionSummary.append(selectionCount); selectionActions.append(scopeActions, selectionSummary);
@@ -263,7 +263,7 @@ export function activate(ctx) {
     const reviewAction = button(scopeActions, "Повторить всё", () => review.open(currentScope()), signal);
     const practiceAction = button(scopeActions, "Практика по всем карточкам", () => practice(currentScope()), signal, { disabled: true });
     const deleteSlot = el('span', 'fc-delete-selected');
-    const deleteAction = button(deleteSlot, "Выбранное исключение", () => deleteContents({ cueIds: [...selection.cueIds], propositionIds: [...selection.emptyPropositionIds], deckIds: [...selection.emptyDeckIds] }, signal), signal, { icon: trashIcon, iconOnly: true, size: 'icon-sm', variant: 'ghost', title: "Выбранное исключение" });
+    const deleteAction = button(deleteSlot, "Удалить выбранное", () => deleteContents({ cueIds: [...selection.cueIds], propositionIds: [...selection.emptyPropositionIds], deckIds: [...selection.emptyDeckIds] }, signal), signal, { icon: trashIcon, iconOnly: true, size: 'icon-sm', variant: 'ghost', title: "Удалить выбранное" });
     const clearSelection = button(selectionSummary, "Ясно.", () => tree.clearSelection(), signal, { variant: 'ghost', disabled: true });
     const updateSelection = () => {
       const selected = selection.count > 0;
@@ -271,7 +271,7 @@ export function activate(ctx) {
       reviewAction.update({ label: selected ? "Повторить выбранное" : "Повторить всё", disabled: selected && !selection.cueIds.length });
       practiceAction.update({ label: selected ? "Практика по выбранным карточкам" : "Практика по всем карточкам", disabled: selected ? !selection.cueIds.length : !hasPracticeCards });
       const blocked = !!activeBatch(snapshot?.batch);
-      deleteAction.update({ disabled: !selected || blocked, title: blocked ? deletionBlocked : "Выбранное исключение" });
+      deleteAction.update({ disabled: !selected || blocked, title: blocked ? deletionBlocked : "Удалить выбранное" });
       if (selected) scopeActions.append(deleteSlot); else deleteSlot.remove();
       clearSelection.update({ disabled: !selected });
     };
@@ -333,7 +333,7 @@ export function activate(ctx) {
       if (!batch || (batch.status === 'completed' && !batch.error && !batch.chunks.some(chunk => chunk.error) && !emptyFileResult)) return;
       const bs = batchScope.signal, panel = el('section', 'fc-batch'); batchArea.append(panel);
       if (batch.kind === 'file') panel.append(el('p', 'fc-muted fc-file-name', batch.name));
-      panel.append(el('p', '', `Поколение: ${batch.status} · ${batch.completed}/${batch.total} куски · ${batch.added} добавленные сигналы`));
+      panel.append(el('p', '', `Создание карточек: ${batch.status} · Обработано фрагментов: ${batch.completed}/${batch.total} · Добавлено вопросов: ${batch.added}`));
       if (emptyFileResult) panel.append(el('p', '', "Из этого файла не было создано никаких карточек."));
       for (const chunk of batch.chunks.filter(chunk => chunk.error)) panel.append(el('p', 'fc-error', `Щенок ${chunk.id}: ${chunk.error}`));
       if (batch.error) panel.append(el('p', 'fc-error', batch.error));

@@ -139,7 +139,7 @@ export function createReviewController({ ctx, signal, button, markdown, onRated 
       async function nextReview() {
         if (content.signal.aborted) return;
         const pending = reset();
-        footer.append(el("p", "fc-review-meta", "Загрузить следующую карту..."));
+        footer.append(el("p", "fc-review-meta", "Загружаем следующую карточку…"));
         try {
           const result = await ctx.call("next-review", scope);
           if (pending.aborted) return;

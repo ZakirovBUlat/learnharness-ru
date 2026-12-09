@@ -216,10 +216,10 @@ export function Composer({
 					<button
 						type="submit"
 						data-testid="next-problem-button"
-						aria-label={"Следующая проблема"}
+						aria-label={"Следующая задача"}
 						className="flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-success px-4 font-ui text-xs font-medium uppercase tracking-wide text-background transition-colors hover:bg-success/85"
 					>
-						Следующая проблема
+						Следующая задача
 						<ArrowRightIcon className="size-4" />
 					</button>
 				) : (

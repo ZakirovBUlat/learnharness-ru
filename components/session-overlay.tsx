@@ -321,7 +321,7 @@ export function MermaidOverlay({
 							)}
 						</div>
 						<div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between p-2">
-							<span className="text-xs text-muted-foreground/60">Drag to pan · прокрутить до зума</span>
+							<span className="text-xs text-muted-foreground/60">Перетащите схему, чтобы сдвинуть её. Колесо мыши меняет масштаб.</span>
 							<div className="flex gap-1">
 								<Hint label={"Уменьшить масштаб"} side="bottom">
 <button

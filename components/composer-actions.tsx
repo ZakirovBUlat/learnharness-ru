@@ -43,7 +43,7 @@ export function NodePickerControl({ count, onOpen, onClear, disabled, triggerRef
 				}
 			>
 				<DumbbellIcon aria-hidden="true" className="size-3.5 text-muted-foreground" />
-				{count > 0 ? `${count} ${count === 1 ? "node" : "nodes"} выбранный` : "Выбор узлов"}
+				{count > 0 ? `Выбрано узлов: ${count}` : "Выбрать узлы"}
 			</button>
 			{count > 0 && (
 				<button
@@ -53,7 +53,7 @@ export function NodePickerControl({ count, onOpen, onClear, disabled, triggerRef
 					onClick={onClear}
 					className="cursor-pointer rounded-full px-2 py-1 font-ui text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
 				>
-					Ясно.
+					Снять выделение
 				</button>
 			)}
 		</div>

@@ -27,7 +27,7 @@ export function useSourceDirectory(enabled: boolean) {
 		request.current = controller;
 		try {
 			const response = await fetch("/api/graph/sources", { cache: "no-store", signal: controller.signal });
-			if (!response.ok) throw new Error("Не умел читать папки.");
+			if (!response.ok) throw new Error("Не удалось загрузить список папок.");
 			const body = await response.json() as SourceDirectory;
 			if (!controller.signal.aborted && current === version.current) setDirectory(body);
 		} catch {

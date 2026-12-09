@@ -166,7 +166,7 @@ export function StatsBar({
 							{providers.includes("ChatGPT") && <a href="https://chatgpt.com/settings/usage" target="_blank" rel="noreferrer" className="underline underline-offset-2">Управление использованием ChatGPT</a>}
 							{unpriced > 0 && (
 								<div className="flex justify-between gap-2">
-									<span>Недорогие повороты</span>
+									<span>Ответы без данных о стоимости</span>
 									<span className="tabular-nums text-card-foreground">{unpriced}</span>
 								</div>
 							)}

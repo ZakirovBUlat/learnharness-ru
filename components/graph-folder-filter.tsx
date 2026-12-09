@@ -113,12 +113,12 @@ export function GraphFolderFilterControl({ organization, listed, selected, onCha
 	});
 	return (
 		<div ref={rootRef} className="lh-no-drag relative" onKeyDown={walk}>
-			<Hint label={activeCount > 0 ? "Граф, фильтруемый папкой" : "Показать папки"} side="bottom">
+			<Hint label={activeCount > 0 ? "Граф отфильтрован по папкам" : "Показать папки"} side="bottom">
 				<button
 					type="button"
 					ref={triggerRef}
 					aria-expanded={open}
-					aria-label={soleName !== null ? `Фильтр папки: ${soleName}` : activeCount > 0 ? `Фильтр папки: ${activeCount} выбранный` : "Фильтр папки"}
+					aria-label={soleName !== null ? `Фильтр по папкам: ${soleName}` : activeCount > 0 ? `Фильтр по папкам: ${activeCount} выбранный` : "Фильтр по папкам"}
 					data-testid="graph-folder-filter"
 					data-active={activeCount > 0}
 					onClick={(event) => {
@@ -154,7 +154,7 @@ export function GraphFolderFilterControl({ organization, listed, selected, onCha
 					</div>
 					<div className="overflow-y-auto">
 						{listed.size === 0
-							? <p className="px-2 py-1 text-xs text-muted-foreground">Никакие папки пока не содержат графовый материал.</p>
+							? <p className="px-2 py-1 text-xs text-muted-foreground">В этих папках пока нет материалов для графа знаний.</p>
 							: renderLevel(null, 0)}
 					</div>
 				</div>

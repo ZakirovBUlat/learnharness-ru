@@ -1,6 +1,6 @@
 # LearnHarness на русском
 
-Неофициальная русская версия [LearnHarness](https://github.com/amosblomqvist/learnharness) на базе **0.8.0**. Изменения от 9 декабря 2026 года включают перевод интерфейса и встроенных плагинов, русский язык новых занятий и карточек, а также русскую диктовку по умолчанию. При создании перевода использовалась офлайн-модель Argos Translate. Форк распространяется по [GNU AGPL-3.0](LICENSE).
+Неофициальная русская версия [LearnHarness](https://github.com/amosblomqvist/learnharness) на базе **0.8.0**. Изменения от 9 декабря 2026 года включают перевод интерфейса и встроенных плагинов, русский язык новых занятий и карточек, а также локальную диктовку с автоматическим определением языка. Локальная диктовка работает через NVIDIA Parakeet TDT 0.6B v3. Откройте **Настройки → Провайдеры → Диктовка**, выберите **Parakeet · на устройстве** и нажмите **Скачать модель** (около 670 МБ). Нажмите кнопку микрофона или **Ctrl+D**, продиктуйте текст и нажмите ещё раз. После распознавания текст появится в поле ввода. **Esc** отменяет запись. Для локальной диктовки ключ API не нужен. Форк распространяется по [GNU AGPL-3.0](LICENSE).
 
 ### Запуск из исходников
 
@@ -69,7 +69,7 @@ Future teaching sessions can read the graph instead of starting from scratch. Pr
 - **Windows (x64):** run the installer. It is currently unsigned; Windows may show an “unknown publisher” or SmartScreen warning.
 - **Linux (x64):** make the AppImage executable and open it, or install the Debian/Ubuntu `.deb`.
 
-Choose your models, then start a session with what you want to understand. You can use provider API keys, supported subscription connections in the desktop app, an installed [Claude Code CLI](docs/claude-code.md), or a [custom OpenAI-compatible endpoint](docs/custom-providers.md), including a local model server. Optional dictation and web search use separate service keys. Web research can use a Tavily, Brave, Exa, Firecrawl, or Ollama key in Settings → Providers → Search. Ollama search uses its hosted service, not a local model server.
+Choose your models, then start a session with what you want to understand. You can use provider API keys, supported subscription connections in the desktop app, an installed [Claude Code CLI](docs/claude-code.md), or a [custom OpenAI-compatible endpoint](docs/custom-providers.md), including a local model server. Dictation supports cloud services, a custom transcription server, and on-device Parakeet with an explicitly downloaded speech model. Web search uses separate service keys. Web research can use a Tavily, Brave, Exa, Firecrawl, or Ollama key in Settings → Providers → Search. Ollama search uses its hosted service, not a local model server.
 
 See [Getting started](docs/getting-started.md) for model setup, dictation, files, and notes imports, and [context, caching, and costs](docs/compaction-accounting.md) for advanced cache preferences.
 

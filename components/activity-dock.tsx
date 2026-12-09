@@ -240,7 +240,7 @@ export function toBlobs(feed: ActivityFeed): ActivityBlob[] {
 			id: job.id,
 			process: "job",
 			jobKind: job.kind,
-			title: job.kind === "plugin" ? job.plugin?.label || job.plugin?.toolName || "Работник плагина" : job.title,
+			title: job.kind === "plugin" ? job.plugin?.label || job.plugin?.toolName || "Фоновая задача плагина" : job.title,
 			chatId: job.chatId,
 			sessionId: job.chatId,
 			startedAt: Date.parse(job.createdAt) || 0,
@@ -440,7 +440,7 @@ function ActivityBlobRow({
 						: blob.jobKind === "pdf"
 							? "PDF-ридер"
 							: blob.jobKind === "plugin"
-								? "Работник плагина"
+								? "Фоновая задача плагина"
 								: "Субагент";
 	return (
 		<div

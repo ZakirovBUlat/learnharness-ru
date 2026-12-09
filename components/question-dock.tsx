@@ -70,7 +70,7 @@ const QC_OPTION_ROW = "flex items-center gap-3 rounded-lg border px-3 py-2 text-
 const QC_OPTION_MARK = "flex size-4 shrink-0 items-center justify-center border";
 const QC_OPTION_LETTER = "text-[0.625rem] font-medium leading-none";
 const QC_OTHER_INPUT = "lh-input w-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground";
-const OTHER_PLACEHOLDER = "Выберите свой собственный ответ...";
+const OTHER_PLACEHOLDER = "Введите свой вариант ответа…";
 // The confidence row has no separator: its padding (CONFIDENCE_ROW_PAD,
 // question-layout.ts) centers the slider between the last option (whose
 // list ends in 8px) and whatever follows — 8+6 above, 14 below (owner).
@@ -121,7 +121,7 @@ export function questionCardStandIn(doc: Document, c: QuestionCardContent): { qu
 	};
 	const contents = (live: HTMLElement) => [...live.childNodes].map((n) => (n instanceof HTMLElement ? cloneWithImageSizes(n) : n.cloneNode(true)));
 	const question = el("div", "",
-		el("div", QC_LABEL, c.label + (c.multiSelect ? " • Выберите все, что применимо" : "")),
+		el("div", QC_LABEL, c.label + (c.multiSelect ? " · Выберите все подходящие варианты" : "")),
 		el("div", QC_QUESTION, ...contents(c.question)),
 	);
 	if (c.context) question.append(el("div", QC_CONTEXT, ...contents(c.context)));
@@ -271,7 +271,10 @@ export function QuestionDock({
 				<QuestionDockBar
 					toolName={canonical}
 					question={parsed.question}
-					onExpand={onExpand}
+					onExpand={() => {
+						if (isDictationActive()) void finishDictation().then(onExpand, () => {});
+						else onExpand();
+					}}
 					variant={reveal ? "reveal" : "collapsed"}
 					toolLabel={toolLabel}
 					label={
@@ -344,7 +347,7 @@ export function QuestionDockBar({
 					<PlayIcon className="size-3.5" />
 				</span>
 				<span className="min-w-0 flex-1">
-					<span className="block text-sm font-medium">Проверьте свое понимание</span>
+					<span className="block text-sm font-medium">Проверьте себя</span>
 					<span className="block text-xs text-muted-foreground">
 						<QuestionPreview>{question}</QuestionPreview>
 					</span>
@@ -551,7 +554,8 @@ function QuestionDockForm({
 			doSubmit();
 			return;
 		}
-		void finishDictation().then(doSubmit);
+		// The recorder already displays the failure. Keep the answer editable.
+		void finishDictation().then(doSubmit, () => {});
 	};
 	const captureRequest = (): AnswerRequest => {
 		const { sel, other, confIdx } = formValues.current;
@@ -844,9 +848,9 @@ function QuestionDockForm({
 							step={1}
 							value={CONFIDENCE_STOPS[confIdx]}
 							disabled={sel.dontKnow}
-							aria-label={"Доверие — вероятность того, что выбранный вами ответ правильный"}
+							aria-label={"Насколько вы уверены в выбранном ответе?"}
 							aria-valuetext={`${CONFIDENCE_STOPS[confIdx]} %`}
-							title={"Вероятность выбранного вами ответа верна — 50% — это подбрасывание монеты."}
+							title={"Укажите вероятность правильного ответа. 50% означает, что оба исхода кажутся одинаково вероятными."}
 							data-testid="confidence-slider"
 							onChange={(e) => {
 								// Snap to the nearest stop; the rendered VALUE is the stop's own
@@ -895,7 +899,7 @@ function QuestionDockForm({
 		<div ref={questionPartRef} data-question-part="">
 			<div className={QC_LABEL}>
 				{questionCardLabel(toolName, kind, qd.questionType)}
-				{qd.mode === "multi-select" && " • Выберите все, что применимо"}
+				{qd.mode === "multi-select" && " · Выберите все подходящие варианты"}
 			</div>
 			<div className={QC_QUESTION}>
 				<ToolContentResponse>{qd.question}</ToolContentResponse>
@@ -1184,7 +1188,7 @@ function QuestionDockForm({
 									submit();
 								}
 							}}
-							placeholder={"Почему этот ответ? Что бы ни пришло на ум."}
+							placeholder={"Как вы пришли к этому ответу?"}
 							className={cn(
 								"field-sizing-content lh-input max-h-48 w-full resize-none bg-transparent px-2.5 py-2 outline-none placeholder:text-muted-foreground/70",
 								// Phase-scaled prominence: teaching invites depth,
@@ -1195,7 +1199,7 @@ function QuestionDockForm({
 					)}
 					<div className="flex items-center justify-between gap-2 p-1">
 						<span aria-hidden className="pl-1.5 text-xs text-muted-foreground">
-								{compactionRunning ? "Сессия уплотнения..." : "… представляет · … новая линия"}
+								{compactionRunning ? "Сжимаем контекст занятия…" : "Enter — отправить · Shift+Enter — новая строка"}
 						</span>
 						<Button
 							type="submit"
