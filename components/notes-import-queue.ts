@@ -8,13 +8,13 @@ const hiddenInFolder = (file: File): boolean => file.webkitRelativePath.split("/
 /** From the last dot of the file name, lower-cased. A dot that starts the name (".DS_Store") or ends it ("notes.") is not an extension. */
 const extensionLabel = (name: string): string => {
 	const dot = name.lastIndexOf(".");
-	return dot > 0 && dot < name.length - 1 ? name.slice(dot).toLowerCase() : "no extension";
+	return dot > 0 && dot < name.length - 1 ? name.slice(dot).toLowerCase() : "Нет продления";
 };
 /** One line per reason for a whole pick, so a big folder cannot flood the error list. */
 const unsupportedSummary = (extensions: readonly string[]): string =>
-	`Skipped ${extensions.length} ${extensions.length === 1 ? "file that isn't" : "files that aren't"} text, Markdown, or PDF (${[...new Set(extensions)].join(", ")}).`;
+	`пропущенный ${extensions.length} ${extensions.length === 1 ? "file that isn't" : "files that aren't"} Текст, Markdown или PDF (англ.)${[...new Set(extensions)].join(", ")}).`;
 const unsafeSummary = (count: number): string =>
-	`Skipped ${count} ${count === 1 ? "file with a name" : "files with names"} the import can't use (e.g. a ':' in the name).`;
+	`пропущенный ${count} ${count === 1 ? "file with a name" : "files with names"} Импорт не может быть использован (например, «:» в названии).`;
 export interface ImportQueueSnapshot {
 	importing: boolean;
 	errors: string[];
@@ -47,7 +47,7 @@ export function createNotesImportQueue(post: (files: readonly File[]) => Promise
 			void (async () => {
 				try {
 					const [r] = await send(file);
-					if (!r) throw new Error("Invalid import response. Check the graph before retrying.");
+					if (!r) throw new Error("Недействительный ответ на импорт. Проверьте график перед повторным использованием.");
 					if (!r.ok) {
 						const details = [r.provider, r.missing?.join(", "), r.slots?.join(", ")].filter(Boolean);
 						failures.set(index, `${r.filePath}: ${r.error}${r.code ? `\n${[r.code, ...details].join(" — ")}` : ""}`);
@@ -77,7 +77,7 @@ export function createNotesImportQueue(post: (files: readonly File[]) => Promise
 				if (file.webkitRelativePath && hiddenInFolder(file)) continue;
 				if (!validNotesPath(path, file.name)) unsafe.push(index);
 				else if (!IMPORT_EXTENSIONS.test(file.name)) unsupported.push({ index, extension: extensionLabel(file.name) });
-				else if (file.size > MAX_IMPORT_BYTES) failures.set(index, `${path}: Too big. Max 25 MB.`);
+				else if (file.size > MAX_IMPORT_BYTES) failures.set(index, `${path}Слишком большой. Макс 25 Мб.`);
 				else pending.push({ file, index });
 			}
 			if (unsafe.length > 0) failures.set(unsafe[0]!, unsafeSummary(unsafe.length));

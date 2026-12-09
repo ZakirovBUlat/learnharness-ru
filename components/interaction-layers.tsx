@@ -244,7 +244,7 @@ export function createInteractionLayers() {
 			if (opening && !reconnecting && opening.allowInitialMount?.() === false) {
 				revoke(opening, true); publish(); return () => {};
 			}
-			if (get(input.id)) throw new Error(`Interaction layer already registered: ${input.id}`);
+			if (get(input.id)) throw new Error(`Слой взаимодействия уже зарегистрирован: ${input.id}`);
 			const layer = { ...input, order: layers.length + 1 };
 			layers = [...layers, layer];
 			// React mounts child layout effects first. An owner registered in the
@@ -433,7 +433,7 @@ export function useOptionalInteractionLayers(): InteractionLayersController | nu
 
 export function useInteractionLayers(): InteractionLayersController {
 	const controller = useOptionalInteractionLayers();
-	if (!controller) throw new Error("Interaction layers require InteractionLayersProvider in AppShell (or the test fixture)");
+	if (!controller) throw new Error("Слои взаимодействия требуют, чтобы поставщик взаимодействий в AppShell (или испытательном стенде)");
 	return controller;
 }
 

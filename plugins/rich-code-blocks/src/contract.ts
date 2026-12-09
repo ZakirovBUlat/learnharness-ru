@@ -15,7 +15,7 @@ export const LANGUAGES: Record<Family, Language> = {
   chemicalStructures: "smiles", musicalNotation: "abc", technicalDiagrams: "tikz",
 };
 export const LABELS: Record<Family, string> = {
-  chemicalStructures: "Chemical structures", musicalNotation: "Musical notation", technicalDiagrams: "Technical diagrams",
+  chemicalStructures: "Химические структуры", musicalNotation: "Музыкальная нотация", technicalDiagrams: "Технические диаграммы",
 };
 export const INSTRUCTIONS: Record<Family, string> = {
   chemicalStructures: "For chemical structures, use a smiles fenced code block containing one SMILES molecule. Write explanations outside the block; do not author raw SVG.",
@@ -37,12 +37,12 @@ export const CACHE_ENTRIES = 32;
 export const CACHE_BYTES = 8 * 1024 * 1024;
 
 export function parseSettings(value: unknown): Settings {
-  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid Rich code blocks settings.");
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Недействительный код Rich блокирует настройки.");
   const record = value as Record<string, unknown>;
-  if (record.version !== 1) throw new Error("Unsupported Rich code blocks settings version; the saved file has not been changed.");
-  if (Object.keys(record).some(key => !["version", "revision", "inkColor", ...FAMILIES].includes(key))) throw new Error("Unknown Rich code blocks settings fields.");
+  if (record.version !== 1) throw new Error("Неподдерживаемый код Rich блокирует настройку версии; сохраненный файл не был изменен.");
+  if (Object.keys(record).some(key => !["version", "revision", "inkColor", ...FAMILIES].includes(key))) throw new Error("Неизвестный код Rich блокирует поля настроек.");
   if (!Number.isSafeInteger(record.revision) || (record.revision as number) < 0 || FAMILIES.some(key => typeof record[key] !== "boolean")) {
-    throw new Error("Invalid Rich code blocks settings.");
+    throw new Error("Недействительный код Rich блокирует настройки.");
   }
   // Legacy v1 inkColor is accepted above but deliberately omitted: theme Text
   // now owns neutral ink. Reads never rewrite disk; normal saves drop the key.
@@ -51,19 +51,19 @@ export function parseSettings(value: unknown): Settings {
 }
 
 export function parseChange(value: unknown): { family: Family; enabled: boolean } {
-  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("A family and boolean enabled value are required.");
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Требуется семейная и булевая активированная стоимость.");
   const record = value as Record<string, unknown>;
   if (Object.keys(record).length !== 2 || !FAMILIES.includes(record.family as Family) || typeof record.enabled !== "boolean") {
-    throw new Error("A known family and boolean enabled value are required.");
+    throw new Error("Требуется известная семейная и булевая активированная стоимость.");
   }
   return { family: record.family as Family, enabled: record.enabled };
 }
 
 export function checkSource(language: Language, source: string): void {
-  if (new TextEncoder().encode(source).byteLength > SOURCE_LIMITS[language]) throw new Error(`${language} source exceeds the ${SOURCE_LIMITS[language] / 1024} KiB limit.`);
-  if (!source.trim()) throw new Error(`Empty ${language} source.`);
+  if (new TextEncoder().encode(source).byteLength > SOURCE_LIMITS[language]) throw new Error(`${language} Источник превышает ${SOURCE_LIMITS[language] / 1024} Ограничение КиБ.`);
+  if (!source.trim()) throw new Error(`пустой ${language} Источник.`);
 }
 
 export function checkSvgSize(svg: string): void {
-  if (new TextEncoder().encode(svg).byteLength > SVG_LIMIT) throw new Error("Rendered SVG exceeds the 2 MiB limit.");
+  if (new TextEncoder().encode(svg).byteLength > SVG_LIMIT) throw new Error("Rendered SVG превышает лимит в 2 МиБ.");
 }

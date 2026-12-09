@@ -6,7 +6,7 @@ import {
 } from "../src/core/index.ts";
 
 export function controlledPluginAnswer(value: PluginQuestionAnswerState): PluginQuestionAnswerState {
-	if (!value || !["empty", "ready", "unready"].includes(value.status)) throw new Error("Invalid answer state");
+	if (!value || !["empty", "ready", "unready"].includes(value.status)) throw new Error("Недействительное состояние ответа");
 	return value.status === "empty" ? Object.freeze({ status: "empty" }) : freezePluginQuestionValue({ status: value.status, value: clonePluginQuestionJson(value.value) });
 }
 type EditorHandle = Pick<PluginQuestionEditorHandle, "focus" | "dispose" | "handleKeyDown" | "appendTranscript"> & { update: unknown };

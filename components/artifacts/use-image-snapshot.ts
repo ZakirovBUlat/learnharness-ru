@@ -13,9 +13,9 @@ export function useImageSnapshot(snapshotId?: string): { image?: ImageSnapshot; 
 		const controller = new AbortController();
 		void fetch(`/api/chats/${encodeURIComponent(chatId!)}/images/${encodeURIComponent(snapshotId!)}`, { signal: controller.signal, cache: "no-store" })
 			.then(async (response) => {
-				if (!response.ok) throw new Error("Image snapshot unavailable");
+				if (!response.ok) throw new Error("Снимок недоступен");
 				const image = await response.json() as ImageSnapshot;
-				if ((image.mimeType !== "image/png" && image.mimeType !== "image/jpeg") || typeof image.data !== "string" || !Number.isInteger(image.width) || image.width <= 0 || !Number.isInteger(image.height) || image.height <= 0) throw new Error("Invalid image snapshot");
+				if ((image.mimeType !== "image/png" && image.mimeType !== "image/jpeg") || typeof image.data !== "string" || !Number.isInteger(image.width) || image.width <= 0 || !Number.isInteger(image.height) || image.height <= 0) throw new Error("Недействительный снимок");
 				if (!controller.signal.aborted) setLoaded({ key, image, failed: false });
 			})
 			.catch(() => { if (!controller.signal.aborted) setLoaded({ key, failed: true }); });

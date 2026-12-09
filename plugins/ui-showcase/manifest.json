@@ -1,10 +1,10 @@
 {
   "apiVersion": 1,
   "id": "ui-showcase",
-  "name": "UI Showcase",
+  "name": "Примеры интерфейса",
   "version": "0.1.0",
   "minAppVersion": "0.4.1",
-  "description": "An ephemeral gallery of public host UI controls, local callbacks, and native session surfaces. Requires the current feature/plugin-architecture UI APIs.",
+  "description": "Галерея элементов управления, действий и экранов занятия для разработки плагинов.",
   "main": "main.js",
   "styles": "styles.css"
 }

@@ -176,12 +176,12 @@ export async function runTests({ dataDirectory, questionId, answer, tests, signa
 }): Promise<CodingTestResult> {
   checkAbort(signal);
   if (!questionId || questionId === "." || questionId === ".." || /[/\\\0]/u.test(questionId) || path.isAbsolute(questionId)) {
-    throw new Error("questionId must be a single safe path segment");
+    throw new Error("Вопрос: Должен ли быть единый сегмент безопасного пути?");
   }
   const runsDirectory = path.resolve(dataDirectory, "test-runs");
   const questionDirectory = path.resolve(runsDirectory, questionId);
   if (path.dirname(questionDirectory) !== runsDirectory) {
-    throw new Error("questionId must be a single safe path segment");
+    throw new Error("Вопрос: Должен ли быть единый сегмент безопасного пути?");
   }
   let workspace: string | undefined;
   try {

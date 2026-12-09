@@ -53,6 +53,7 @@ const PRODUCT_NAME = "LearnHarness";
 // Must run before the LH_DEV_URL suffix below — dev becomes
 // "LearnHarness-dev".
 app.setName(PRODUCT_NAME);
+app.commandLine.appendSwitch("lang", "ru");
 const AUTH_FILE = () => path.join(app.getPath("userData"), "auth.json");
 const DATA_DIR = () => path.join(app.getPath("userData"), "data");
 
@@ -94,14 +95,14 @@ if (process.argv.includes("--browser-service")) {
 	// Own the helper's entire startup lifetime, including the readiness wait.
 	const lifetime = new AbortController();
 	const parentClosed = () => {
-		lifetime.abort(new Error("browser-service parent IPC disconnected"));
+		lifetime.abort(new Error("Браузер-сервис родительского IPC отключен"));
 		app.quit();
 	};
 	(async () => {
 		try {
 			// Full Windows Electron replaces stdin with synthetic EOF. Use the
 			// real Node IPC channel, and refuse to start an unowned helper.
-			if (!process.channel || !process.connected) throw new Error("browser-service requires connected parent IPC");
+			if (!process.channel || !process.connected) throw new Error("Браузер-сервис требует подключения родительского IPC");
 			process.once("disconnect", parentClosed);
 			app.dock?.hide();
 			const port = await freePort();
@@ -269,7 +270,7 @@ function waitUntilUp(url, tries = 150) {
 				resolve(res.statusCode !== undefined);
 			});
 			req.on("error", () => {
-				if (n <= 0) reject(new Error(`server never answered on ${url}`));
+				if (n <= 0) reject(new Error(`Сервер никогда не отвечает ${url}`));
 				else setTimeout(() => attempt(n - 1), 200);
 			});
 		};
@@ -638,7 +639,7 @@ function installMenu() {
 			submenu: [
 				{ role: "about" },
 				// Manual checks report their result in Settings → General.
-				{ label: "Check for Updates…", click: () => checkForUpdatesFromMenu() },
+				{ label: "Проверить обновления…", click: () => checkForUpdatesFromMenu() },
 				{ type: "separator" },
 				{ role: "hide" },
 				{ role: "hideOthers" },
@@ -646,9 +647,9 @@ function installMenu() {
 				{ role: "quit" },
 			],
 		},
-		{ label: "Edit", submenu: [{ role: "undo" }, { role: "redo" }, { type: "separator" }, { role: "cut" }, { role: "copy" }, { role: "paste" }, { role: "selectAll" }] },
+		{ label: "Правка", submenu: [{ role: "undo" }, { role: "redo" }, { type: "separator" }, { role: "cut" }, { role: "copy" }, { role: "paste" }, { role: "selectAll" }] },
 		{
-			label: "View",
+			label: "Вид",
 			submenu: [
 				{ role: "reload" },
 				{ role: "toggleDevTools" },
@@ -658,17 +659,17 @@ function installMenu() {
 				// traffic lights. The renderer's --lh-zoom depends on
 				// hearing every change.
 				{
-					label: "Actual Size",
+					label: "Исходный размер",
 					accelerator: "CommandOrControl+0",
 					click: () => applyZoom(BrowserWindow.getAllWindows()[0], 1),
 				},
 				{
-					label: "Zoom In",
+					label: "Увеличить масштаб",
 					accelerator: "CommandOrControl+Plus",
 					click: () => zoomStep(BrowserWindow.getAllWindows()[0], +1),
 				},
 				{
-					label: "Zoom Out",
+					label: "Уменьшить масштаб",
 					accelerator: "CommandOrControl+-",
 					click: () => zoomStep(BrowserWindow.getAllWindows()[0], -1),
 				},
@@ -744,7 +745,7 @@ async function main() {
 		log(`dev mode: ${devUrl} — waiting for server`);
 		const { waitForDevServer } = require("./dev-server-readiness.cjs");
 		const startup = new AbortController();
-		const cancelStartup = () => startup.abort(new Error("Development startup cancelled by application quit"));
+		const cancelStartup = () => startup.abort(new Error("Стартап-разработчик отменен приложением"));
 		app.once("before-quit", cancelStartup);
 		try {
 			await waitForDevServer(devUrl, { signal: startup.signal });
@@ -765,15 +766,15 @@ async function main() {
 	// child is the only recipient of credential leases over inherited IPC.
 	ipcMain.handle("lh:chatgpt:control", async (event, command) => {
 		if (!trustedAppWindows.has(BrowserWindow.fromWebContents(event.sender)) || !trustedSender(event, new URL(url).origin, BrowserWindow)) return { error: "Untrusted desktop request." };
-		if (!chatgpt || !serverProcess?.connected) return { available: false, pending: false, activeId: null, accounts: [], error: "ChatGPT sign-in requires the desktop app's private server connection. Browser-only and externally launched development servers keep API-key connections." };
+		if (!chatgpt || !serverProcess?.connected) return { available: false, pending: false, activeId: null, accounts: [], error: "Для входа в ChatGPT требуется частное серверное соединение настольного приложения. Только браузер и внешние серверы разработки поддерживают соединения API-ключа." };
 		return chatGPTControl(command, chatgpt);
 	});
 
 	ipcMain.handle("lh:subscriptions:control", async (event, command) => {
-		if (!trustedAppWindows.has(BrowserWindow.fromWebContents(event.sender)) || !trustedSender(event, new URL(url).origin, BrowserWindow)) throw new Error("Untrusted desktop request.");
+		if (!trustedAppWindows.has(BrowserWindow.fromWebContents(event.sender)) || !trustedSender(event, new URL(url).origin, BrowserWindow)) throw new Error("Ненадежный запрос рабочего стола.");
 		if (!subscriptions || !serverProcess?.connected) {
 			if (command?.op === "status") return [];
-			throw new Error("Subscription sign-in requires the desktop app's private server connection.");
+			throw new Error("Вход в подписку требует подключения частного сервера настольного приложения.");
 		}
 		return subscriptionControl(command, subscriptions);
 	});
@@ -781,7 +782,7 @@ async function main() {
 	// The dev shell has no browser tabs. Only a one-use action on its own
 	// Next server may be resolved here; never accept an arbitrary external URL.
 	ipcMain.handle("lh:subscriptions:web-browser", async (event, action) => {
-		if (!devUrl || !trustedAppWindows.has(BrowserWindow.fromWebContents(event.sender)) || !trustedSender(event, new URL(url).origin, BrowserWindow)) throw new Error("Untrusted development request.");
+		if (!devUrl || !trustedAppWindows.has(BrowserWindow.fromWebContents(event.sender)) || !trustedSender(event, new URL(url).origin, BrowserWindow)) throw new Error("Ненадежный запрос на развитие.");
 		await openWebSubscriptionBrowser(action, new URL(url).origin, { openExternal: (target) => shell.openExternal(target) });
 	});
 
@@ -792,9 +793,9 @@ async function main() {
 	// Only the trusted app window can open this fixed directory. The
 	// renderer supplies no path (and this channel cannot open a file).
 	ipcMain.handle("lh:plugins:open-folder", async (event) => {
-		if (!trustedAppWindows.has(BrowserWindow.fromWebContents(event.sender)) || !trustedSender(event, new URL(url).origin, BrowserWindow)) throw new Error("Untrusted desktop request.");
+		if (!trustedAppWindows.has(BrowserWindow.fromWebContents(event.sender)) || !trustedSender(event, new URL(url).origin, BrowserWindow)) throw new Error("Ненадежный запрос рабочего стола.");
 		const folder = path.join(dataDir, "plugins");
-		if (!(await fs.promises.lstat(folder)).isDirectory() || await shell.openPath(folder)) throw new Error("Could not open the plugins folder.");
+		if (!(await fs.promises.lstat(folder)).isDirectory() || await shell.openPath(folder)) throw new Error("Не удалось открыть папку плагинов.");
 	});
 
 	installMenu();
@@ -814,11 +815,11 @@ async function main() {
 		installUpdateNow();
 	});
 	ipcMain.handle("lh:update:get", (event) => {
-		if (!trustedAppWindows.has(BrowserWindow.fromWebContents(event.sender)) || !trustedSender(event, new URL(url).origin, BrowserWindow)) throw new Error("Untrusted desktop request.");
+		if (!trustedAppWindows.has(BrowserWindow.fromWebContents(event.sender)) || !trustedSender(event, new URL(url).origin, BrowserWindow)) throw new Error("Ненадежный запрос рабочего стола.");
 		return updateState;
 	});
 	ipcMain.handle("lh:update:check", (event) => {
-		if (!trustedAppWindows.has(BrowserWindow.fromWebContents(event.sender)) || !trustedSender(event, new URL(url).origin, BrowserWindow)) throw new Error("Untrusted desktop request.");
+		if (!trustedAppWindows.has(BrowserWindow.fromWebContents(event.sender)) || !trustedSender(event, new URL(url).origin, BrowserWindow)) throw new Error("Ненадежный запрос рабочего стола.");
 		checkForUpdates({ manual: true });
 	});
 

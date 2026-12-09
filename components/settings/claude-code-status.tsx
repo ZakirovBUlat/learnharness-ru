@@ -7,10 +7,10 @@ import { Toggle } from "./controls";
 
 export function claudeCodeStatusLabel(status: ClaudeCodeStatus | null): string {
 	switch (status?.state) {
-		case "not-found": return "Not found";
-		case "meets-minimum": return `Version ${status.version} · meets minimum`;
-		case "update-required": return `Version ${status.version} · update required`;
-		default: return "Version could not be checked";
+		case "not-found": return "Не найдено";
+		case "meets-minimum": return `Версия ${status.version} · Соответствует минимуму`;
+		case "update-required": return `Версия ${status.version} • Обновление необходимо`;
+		default: return "Версия не может быть проверена";
 	}
 }
 
@@ -32,7 +32,7 @@ export function ClaudeCodeInstallationStatus() {
 		setLoaded(false);
 		try {
 			const response = await fetch("/api/settings", { cache: "no-store", signal: controller.signal });
-			if (!response.ok) throw new Error("settings unavailable");
+			if (!response.ok) throw new Error("Недоступные настройки");
 			const body = await response.json() as { settings: UserSettings | null };
 			if (!controller.signal.aborted) {
 				setEnabled(body.settings?.claudeCode?.enabled === true);
@@ -40,7 +40,7 @@ export function ClaudeCodeInstallationStatus() {
 				setError(null);
 			}
 		} catch {
-			if (!controller.signal.aborted) setError("Could not load Claude Code settings.");
+			if (!controller.signal.aborted) setError("Не удалось загрузить настройки Claude Code.");
 		}
 	}, []);
 	useEffect(() => {
@@ -58,15 +58,15 @@ export function ClaudeCodeInstallationStatus() {
 		try {
 			const response = await fetch("/api/settings/claudeCode", { method: "PUT", headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ enabled: next }), signal: controller.signal });
-			if (!response.ok) throw new Error("settings write failed");
+			if (!response.ok) throw new Error("Настройки писать не удалось");
 			const body = await response.json() as { settings: UserSettings };
-			if (typeof body.settings?.claudeCode?.enabled !== "boolean") throw new Error("invalid settings response");
+			if (typeof body.settings?.claudeCode?.enabled !== "boolean") throw new Error("Недействительные настройки ответа");
 			if (!controller.signal.aborted) {
 				setEnabled(body.settings.claudeCode.enabled);
 				notifySettingsSaved("claudeCode");
 			}
 		} catch {
-			if (!controller.signal.aborted) setError("Could not save Claude Code settings.");
+			if (!controller.signal.aborted) setError("Не удалось сохранить настройки Claude Code.");
 		} finally {
 			if (!controller.signal.aborted) setSaving(false);
 		}
@@ -80,11 +80,11 @@ export function ClaudeCodeInstallationStatus() {
 		setBusy(true);
 		try {
 			const response = await fetch("/api/claude-code", { cache: "no-store", signal: controller.signal, headers: { "x-learnharness-claude-code": "1" } });
-			if (!response.ok) throw new Error("status unavailable");
+			if (!response.ok) throw new Error("статус недоступен");
 			const value = await response.json() as ClaudeCodeStatus;
 			if (!["not-found", "meets-minimum", "update-required", "version-unchecked"].includes(value.state)
 				|| value.minimumVersion !== CLAUDE_CODE_MINIMUM_VERSION
-				|| (value.version !== null && (typeof value.version !== "string" || !/^\d+\.\d+\.\d+$/.test(value.version)))) throw new Error("invalid status");
+				|| (value.version !== null && (typeof value.version !== "string" || !/^\d+\.\d+\.\d+$/.test(value.version)))) throw new Error("недействительный статус");
 			if (!controller.signal.aborted) setStatus(value);
 		} catch {
 			if (!controller.signal.aborted) setStatus(null);
@@ -106,12 +106,12 @@ export function ClaudeCodeInstallationStatus() {
 		{error && <p role="alert" className="text-xs text-error">{error}</p>}
 		{enabled && <>
 			<div className="flex flex-wrap items-center gap-3">
-				<span role="status" className="text-xs text-muted-foreground">{busy ? "Checking…" : claudeCodeStatusLabel(status)}</span>
-				<Button type="button" size="xs" variant="outline" className="cursor-pointer disabled:cursor-not-allowed" disabled={busy} onClick={() => void refresh()} data-testid="claude-code-check-again">Check again</Button>
+				<span role="status" className="text-xs text-muted-foreground">{busy ? "Проверяем..." : claudeCodeStatusLabel(status)}</span>
+				<Button type="button" size="xs" variant="outline" className="cursor-pointer disabled:cursor-not-allowed" disabled={busy} onClick={() => void refresh()} data-testid="claude-code-check-again">Проверить еще раз</Button>
 			</div>
-			<p className="text-xs leading-relaxed text-muted-foreground"><strong className="font-medium">Install and authenticate Claude Code in your terminal, then select a Claude Code model here.</strong> LearnHarness starts it when needed—no background process required.</p>
-			<p className="text-xs leading-relaxed text-muted-foreground">Checks installation/version only—not authentication, model access, or quota. Claude Code controls billing. Requires v{CLAUDE_CODE_MINIMUM_VERSION}+. <a href="https://code.claude.com/docs/en/setup" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">Setup ↗</a></p>
-			<p className="text-xs leading-relaxed text-muted-foreground">Verify AI claims independently—they may be inaccurate, incomplete, misleading, or outdated.</p>
+			<p className="text-xs leading-relaxed text-muted-foreground"><strong className="font-medium">Установите и аутентифицируйте код Claude в терминале, а затем выберите модель кода Claude.</strong> LearnHarness запускает его, когда это необходимо, без какого-либо фонового процесса.</p>
+			<p className="text-xs leading-relaxed text-muted-foreground">Проверяет только установку/версию - не аутентификацию, доступ к модели или квоту.Код Клода контролирует выставление счетов.{CLAUDE_CODE_MINIMUM_VERSION}+. <a href="https://code.claude.com/docs/en/setup" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">Настроить ↗</a></p>
+			<p className="text-xs leading-relaxed text-muted-foreground">Проверяйте заявления ИИ независимо — они могут быть неточными, неполными, вводящими в заблуждение или устаревшими.</p>
 		</>}
 	</div>;
 }

@@ -45,7 +45,7 @@ export async function activate(ctx: PluginFrontendContext): Promise<() => void> 
     sheets.dropUntouched(pad.session);
   }
   function toggle(context: SessionAction): void {
-    if (!context.view) throw new Error("This LearnHarness build does not expose the session view context required by Drawing Pad.");
+    if (!context.view) throw new Error("Эта сборка LearnHarness не раскрывает контекст просмотра сеанса, требуемый Drawing Pad.");
     const hadState = sheets.sessions.has(context.sessionId);
     const state = sheets.session(context.sessionId, context.kind);
     const wasOpen = open?.session === state;
@@ -60,7 +60,7 @@ export async function activate(ctx: PluginFrontendContext): Promise<() => void> 
     open = pad;
     try {
       pad.handle = ctx.ui.openSurface(context.surfaceTarget, {
-        title: "Drawing pad", background: "opaque",
+        title: "Рисунок с подушками", background: "opaque",
         content(container, signal) {
           if (pad.closed || signal.aborted) return;
           const mounted = mountSheet(container, ctx, sheets, state, context.view.input, signal);
@@ -89,7 +89,7 @@ export async function activate(ctx: PluginFrontendContext): Promise<() => void> 
     get name() {
       const id = pageSessions.get(ctx.app.pathname());
       const state = id ? sheets.sessions.get(id) : undefined;
-      return state && sheets.pending(state) ? "Draw (unsent)" : "Draw";
+      return state && sheets.pending(state) ? "Рисунок (отказ)" : "рисовать";
     },
     run(context) { if (context.surface === "session") toggle(context); },
   };
@@ -100,7 +100,7 @@ export async function activate(ctx: PluginFrontendContext): Promise<() => void> 
     return mounted?.canUseEditingShortcuts() ? mounted : undefined;
   }
   const undoAction: PluginAction = {
-    id: "undo", name: "Undo drawing",
+    id: "undo", name: "Рисунок с откидкой",
     shortcut: { scope: { sessions: ["teaching", "practice"] }, defaultBinding: "mod+z" },
     disabled: context => !editingPad(context)?.canUndo(),
     run(context) { editingPad(context)?.undo(); },
@@ -112,21 +112,21 @@ export async function activate(ctx: PluginFrontendContext): Promise<() => void> 
     run(context) { editingPad(context)?.togglePenEraser(); },
   };
   const handAction: PluginAction = {
-    id: "hand", name: "Hand",
+    id: "hand", name: "Рука рукой",
     shortcut: { scope: { sessions: ["teaching", "practice"] }, defaultBinding: "mod+shift+h" },
     disabled: context => !editingPad(context),
     run(context) { editingPad(context)?.selectHand(); },
   };
   const rows = (value: Settings): PluginSettingsSchema["rows"] => [...([
-    { key: "darkInkColor", label: "Dark mode ink color" },
-    { key: "lightInkColor", label: "Light mode ink color" },
+    { key: "darkInkColor", label: "Цвет чернил Dark Mode" },
+    { key: "lightInkColor", label: "Световой режим чернильного цвета" },
   ] as const).map(({ key, label }) => ({
     key, type: "text" as const, label, value: value[key],
-    description: "Six-digit hex color. Recolors all unsent ink when this app theme mode is active.", validate: colorError,
+    description: "Шестизначный шестизначный цвет. Окрашивает все неотправленные чернила, когда активен этот режим темы приложения.", validate: colorError,
     async onChange(color: string) { applySettings(await ctx.call("set-ink-color", { [key]: color })); },
   })), {
-    key: "imageScale", type: "number", label: "Image scale", value: value.imageScale, min: 0, max: 100,
-    description: "Export percentage (default 50%). Applied before the fixed 2000 × 2000 pixel cap. Does not change the drawing surface.",
+    key: "imageScale", type: "number", label: "Масштаб изображения", value: value.imageScale, min: 0, max: 100,
+    description: "Процент экспорта (по умолчанию 50%). Применяется перед фиксированным колпачком 2000 × 2000 пикселей. Не изменяет поверхность рисунка.",
     validate: imageScaleError,
     async onChange(imageScale) { applySettings(await ctx.call("set-image-scale", { imageScale })); },
   }];
@@ -241,7 +241,7 @@ export async function activate(ctx: PluginFrontendContext): Promise<() => void> 
         if (!captured) return;
         const result = captured.sendImage ? appendDrawing(input, await exportSheet(captured, context.signal)) : input;
         context.signal.throwIfAborted();
-        if (state.draft?.id !== captured.draft.id) throw new Error("The captured drawing sheet was reset. Review the current input and submit again.");
+        if (state.draft?.id !== captured.draft.id) throw new Error("Захваченный чертеж был сброшен. Просмотрите текущий вход и отправьте снова.");
         context.onAccepted(() => { if (!disposed && !ctx.signal.aborted) sheets.accepted(captured); });
         return result;
       },

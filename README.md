@@ -1,3 +1,21 @@
+# LearnHarness на русском
+
+Неофициальная русская версия [LearnHarness](https://github.com/amosblomqvist/learnharness) на базе **0.8.0**. Изменения от 9 декабря 2026 года включают перевод интерфейса и встроенных плагинов, русский язык новых занятий и карточек, а также русскую диктовку по умолчанию. При создании перевода использовалась офлайн-модель Argos Translate. Форк распространяется по [GNU AGPL-3.0](LICENSE).
+
+### Запуск из исходников
+
+Понадобятся Git, Node.js и npm. Команда `npm run dev` запускает веб-интерфейс по адресу `http://localhost:3000`. Для настольного режима вместо неё выполните `npm run desktop:dev`.
+
+```sh
+git clone https://github.com/ZakirovBUlat/learnharness-ru.git
+cd learnharness-ru
+npm ci
+npm run plugins:setup
+npm run dev
+```
+
+Ниже приведено описание оригинального проекта. Ссылки на готовые установщики в этом разделе ведут на официальные англоязычные сборки.
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/lh_banner_dark.png">

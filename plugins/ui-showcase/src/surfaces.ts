@@ -13,15 +13,15 @@ export function mountOverlayExamples(ui: PluginUi, body: HTMLElement, life: Scop
     const actions = row(body);
     for (const preferredSide of ["down", "up"] as const) {
       const anchor = example(actions, `menu-${preferredSide}`);
-      life.widget(ui.mountButton(anchor, { label: `Open menu (${preferredSide})`, variant: "outline", onClick() {
+      life.widget(ui.mountButton(anchor, { label: `Открытое меню${preferredSide})`, variant: "outline", onClick() {
         if (life.signal.aborted) return;
         opens++; lastCallback = `openMenu (${preferredSide})`; render();
         life.widget(ui.openMenu(anchor.querySelector("button") ?? anchor, {
-          label: `Showcase menu (${preferredSide})`, preferredSide,
+          label: `Витринное меню${preferredSide})`, preferredSide,
           items: [
-            { key: "first", label: "Select first example", onSelect() { selection = "first"; lastCallback = "first.onSelect"; render(); } },
-            { key: "disabled", label: "Disabled example", disabled: true, onSelect() { throw new Error("Disabled menu item must not run"); } },
-            { key: "second", label: "Select second example", onSelect() { selection = "second"; lastCallback = "second.onSelect"; render(); } },
+            { key: "first", label: "Выберите первый пример", onSelect() { selection = "first"; lastCallback = "first.onSelect"; render(); } },
+            { key: "disabled", label: "Инвалидный пример", disabled: true, onSelect() { throw new Error("Отключенный пункт меню не должен работать"); } },
+            { key: "second", label: "Выберите второй пример", onSelect() { selection = "second"; lastCallback = "second.onSelect"; render(); } },
           ],
           onClose() { if (!life.signal.aborted) { lastCallback = "menu.onClose"; render(); } },
         }, { signal: life.signal }));
@@ -31,7 +31,7 @@ export function mountOverlayExamples(ui: PluginUi, body: HTMLElement, life: Scop
     note(body, "Ordinary, long-scroll and nested host dialogs. Covered parents retain their local text and scroll. No plugin keyboard handlers or focus overrides are installed.");
     const actions = row(body);
     for (const mode of ["ordinary", "long", "nested"] as const) {
-      button(ui, actions, life, `dialog-${mode}`, { label: mode === "long" ? "Open long-scroll dialog" : `Open ${mode} dialog`, variant: "outline", onClick() {
+      button(ui, actions, life, `dialog-${mode}`, { label: mode === "long" ? "Открыть диалог с прокруткой" : `Open ${mode} dialog`, variant: "outline", onClick() {
         opens++; lastCallback = `openDialog (${mode})`; render();
         openDialog(ui, life, mode, () => { if (!life.signal.aborted) { lastCallback = `${mode}.onClose`; render(); } });
       } });
@@ -42,7 +42,7 @@ export function mountOverlayExamples(ui: PluginUi, body: HTMLElement, life: Scop
 
 function openDialog(ui: PluginUi, owner: Scope, mode: "ordinary" | "long" | "nested", onClose: () => void): void {
   owner.widget(ui.openDialog({
-    title: mode === "long" ? "Long-scroll example" : mode === "nested" ? "Parent dialog example" : "Ordinary dialog example",
+    title: mode === "long" ? "Long-scroll example" : mode === "nested" ? "Пример родительского диалога" : "Пример обычного диалога",
     content(container, signal) {
       const life = new Scope(signal);
       if (signal.aborted) return life.dispose;
@@ -58,7 +58,7 @@ function openDialog(ui: PluginUi, owner: Scope, mode: "ordinary" | "long" | "nes
         }
       }
       if (mode !== "ordinary") {
-        button(ui, root, life, `dialog-${mode}-child`, { label: "Open child dialog", onClick() { openDialog(ui, life, "ordinary", () => {}); } });
+        button(ui, root, life, `dialog-${mode}-child`, { label: "Открытый детский диалог", onClick() { openDialog(ui, life, "ordinary", () => {}); } });
       }
       return life.dispose;
     },
@@ -67,10 +67,10 @@ function openDialog(ui: PluginUi, owner: Scope, mode: "ordinary" | "long" | "nes
 }
 
 function retainedField(ui: PluginUi, root: HTMLElement, life: Scope, id: string): void {
-  let value = "Retained local text";
+  let value = "Сохранённый локальный текст";
   let lastCallback = "none";
   const show = readout(root, id);
-  const schema = () => ({ rows: [{ key: "retained", type: "text" as const, label: "Retained text", description: "Edit this before opening a child. Closing the child does not remount this field.", value,
+  const schema = () => ({ rows: [{ key: "retained", type: "text" as const, label: "Сохраненный текст", description: "Редактируйте это перед тем, как открыть ребенка. Закрытие ребенка не перемонтирует это поле.", value,
     onChange(next: string) { if (!life.signal.aborted) { value = next; lastCallback = "retained.onChange"; field.update(schema()); render(); } },
   }] });
   const field = life.widget(ui.mountSettingsRows(example(root, `${id}-retained-field`), schema(), { signal: life.signal }));
@@ -82,7 +82,7 @@ function knowledgeExample(ui: PluginUi, root: HTMLElement, life: Scope, id: stri
   note(root, "Selection stays local to this demo. The host picker also offers source-management actions; those affect your real sources.");
   let value: readonly string[] = [];
   const show = readout(root, id);
-  const picker = life.widget(ui.mountKnowledgePicker(example(root, `${id}-picker`, "Knowledge selection"), {
+  const picker = life.widget(ui.mountKnowledgePicker(example(root, `${id}-picker`, "Выбор знаний"), {
     value, onChange(next) {
       if (life.signal.aborted) return;
       value = [...next]; picker.update({ value }); show({ value });
@@ -107,14 +107,14 @@ function openDemo(ui: PluginUi, signal: AbortSignal, target?: PluginSurfaceTarge
     : ui.openSurface(target, surface, { signal: lifetime });
   let handle: PluginWidgetHandle<PluginSurfaceProps> | undefined;
   handle = open({
-    title: "UI Showcase surface",
+    title: "Поверхность Showcase",
     content(container, contentSignal) {
       const scope = new Scope(contentSignal);
       if (contentSignal.aborted) return scope.dispose;
       const root = element("div", undefined, "ui-showcase ui-showcase-surface");
       root.dataset.showcase = "surface";
       container.append(root); scope.own(() => root.remove());
-      family(ui, root, scope, "surfaces", "Surface examples", (body, life) => {
+      family(ui, root, scope, "surfaces", "Примеры экранов", (body, life) => {
         note(body, "This real nonmodal host surface covers the page body, leaving its top bar or floating sidebar control outside. The sidebar and global dialogs remain available. Visible headings belong to this plugin; the host supplies only a floating X and an accessible name. Local text is retained while a nested surface covers it. Reset clears this demo's local examples and restores the dimmed background.");
         retainedField(ui, body, life, "surface-parent");
         knowledgeExample(ui, body, life, "surface-knowledge");
@@ -130,11 +130,11 @@ function openDemo(ui: PluginUi, signal: AbortSignal, target?: PluginSurfaceTarge
             background = preset; handle?.update({ background }); lastCallback = `surface.update (${preset})`; render();
           } });
         }
-        button(ui, body, life, "surface-nested", { label: "Open nested surface", onClick() {
+        button(ui, body, life, "surface-nested", { label: "Открытая вложенная поверхность", onClick() {
           if (life.signal.aborted) return;
           opened++; lastCallback = target === undefined ? "openSurface (current page body)" : "openSurface (same opaque native target)"; render();
           life.widget(open({
-            title: "Nested UI Showcase surface",
+            title: "Встроенная поверхность UI Showcase",
             content(childContainer, childSignal) {
               const child = new Scope(childSignal);
               if (childSignal.aborted) return child.dispose;
@@ -143,15 +143,15 @@ function openDemo(ui: PluginUi, signal: AbortSignal, target?: PluginSurfaceTarge
               childContainer.append(content); child.own(() => content.remove());
               note(content, "The parent remains mounted underneath. Close this surface with its host X or Escape, then check the parent's retained text. Menus and dialogs below open above this surface.");
               retainedField(ui, content, child, "surface-child");
-              family(ui, content, child, "menus", "Menus above surface", (area, lifetime) => mountOverlayExamples(ui, area, lifetime, "menus"));
-              family(ui, content, child, "dialogs", "Dialogs above surface", (area, lifetime) => mountOverlayExamples(ui, area, lifetime, "dialogs"));
+              family(ui, content, child, "menus", "Меню поверх экрана", (area, lifetime) => mountOverlayExamples(ui, area, lifetime, "menus"));
+              family(ui, content, child, "dialogs", "Диалоги поверх экрана", (area, lifetime) => mountOverlayExamples(ui, area, lifetime, "dialogs"));
               return child.dispose;
             },
             onClose() { if (!life.signal.aborted) { closed++; lastCallback = "nested surface.onClose"; render(); } },
           }, life.signal));
         } });
-        family(ui, body, life, "menus", "Menus above surface", (area, lifetime) => mountOverlayExamples(ui, area, lifetime, "menus"));
-        family(ui, body, life, "dialogs", "Dialogs above surface", (area, lifetime) => mountOverlayExamples(ui, area, lifetime, "dialogs"));
+        family(ui, body, life, "menus", "Меню поверх экрана", (area, lifetime) => mountOverlayExamples(ui, area, lifetime, "menus"));
+        family(ui, body, life, "dialogs", "Диалоги поверх экрана", (area, lifetime) => mountOverlayExamples(ui, area, lifetime, "dialogs"));
         render();
       });
       return scope.dispose;

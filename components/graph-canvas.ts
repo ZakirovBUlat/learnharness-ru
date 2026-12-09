@@ -688,7 +688,7 @@ export class GraphCanvasRenderer {
 	) {
 		this.canvas = canvas;
 		const ctx = canvas.getContext("2d");
-		if (!ctx) throw new Error("2d context unavailable");
+		if (!ctx) throw new Error("2D-контекст недоступен");
 		this.ctx = ctx;
 		this.callbacks = callbacks;
 

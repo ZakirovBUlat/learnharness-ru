@@ -17,7 +17,7 @@ export async function GET(req: Request) {
 		return Response.json({ error: "chatId query parameter is required" }, { status: 400 });
 	}
 	if (!/^[A-Za-z0-9_-]+$/.test(chatId)) {
-		return Response.json({ error: "Invalid chatId" }, { status: 400 });
+		return Response.json({ error: "Недействительный чат" }, { status: 400 });
 	}
 	return Response.json({ jobs: listJobs(chatId), turnInFlight: isTurnRunning(chatId) });
 }

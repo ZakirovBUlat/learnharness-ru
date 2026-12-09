@@ -113,10 +113,10 @@ export async function requestExtract(chatId: string): Promise<RequestExtractResu
 		const message =
 			typeof body?.error === "string" && body.error.trim().length > 0
 				? body.error
-				: "Could not start extraction.";
+				: "Не удалось начать извлечение.";
 		return { ok: false, error: message };
 	} catch {
-		return { ok: false, error: "Could not reach the server to start extraction." };
+		return { ok: false, error: "Не удалось связаться с сервером для извлечения знаний." };
 	}
 }
 
@@ -246,7 +246,7 @@ function SessionCoverageMenu({ chatId }: { chatId: string }) {
 		<CoverageMenuBody
 			coverage={coverage}
 			extracting={extracting}
-			error={actionError ?? (statusReadFailed ? "Could not refresh extraction status." : null)}
+			error={actionError ?? (statusReadFailed ? "Не удалось обновить статус извлечения." : null)}
 			onExtract={() => void onExtract()}
 		/>
 	);
@@ -275,17 +275,17 @@ export function CoverageMenuBody({
 			{busy ? (
 				<span className="flex items-center gap-1.5 text-muted-foreground" data-testid="ctx-coverage-running">
 					<span className="size-1.5 animate-pulse rounded-full bg-foreground/70" aria-hidden />
-					extracting…
+					Извлечение...
 				</span>
 			) : complete ? (
-				<span className="text-muted-foreground">fully extracted</span>
+				<span className="text-muted-foreground">полностью извлеченный</span>
 			) : (
 				<span className="flex flex-col">
 					<span className="tabular-nums text-foreground">
-						{formatTokens(coverage.uncoveredTokens)} tok uncovered
+						{formatTokens(coverage.uncoveredTokens)} Вилка раскрыта
 					</span>
 					<span className="tabular-nums text-muted-foreground">
-						{coverage.uncoveredCount} message{coverage.uncoveredCount === 1 ? "" : "s"} unextracted
+						{coverage.uncoveredCount} сообщение{coverage.uncoveredCount === 1 ? "" : "s"} неизвлечённый
 					</span>
 				</span>
 			)}
@@ -304,7 +304,7 @@ export function CoverageMenuBody({
 				disabled={busy || complete}
 				className="flex items-center justify-center rounded-lg border px-2 py-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40 disabled:hover:bg-transparent"
 			>
-				{busy ? "Running" : "Extract"}
+				{busy ? "бегать" : "Извлечь"}
 			</button>
 		</div>
 	);
@@ -391,7 +391,7 @@ function SessionCoverageRing({ chatId, refreshKey }: { chatId: string; refreshKe
 		<div ref={rootRef} className="lh-no-drag relative shrink-0">
 			<Hint
 				// Trimmed (owner, subtlety round 2026-09-25).
-				label="How much of this session isn't mapped yet"
+				label={"Сколько из этой сессии еще не нанесены на карту"}
 				side="bottom"
 			>
 				<button
@@ -454,43 +454,43 @@ export function CoverageRingDetail({ coverage, chunkTokens }: { coverage: Sessio
 	return (
 		<>
 			<div className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-				Extraction coverage
+				Охват экстракцией
 			</div>
 			<div className="flex flex-col gap-1 text-muted-foreground">
 				<div className="flex justify-between gap-2">
-					<span>Uncovered</span>
+					<span>Неизвестный</span>
 					<span className="tabular-nums text-card-foreground">
-						{formatTokens(coverage.uncoveredTokens)} tokens
+						{formatTokens(coverage.uncoveredTokens)} токены
 					</span>
 				</div>
 				<div className="flex justify-between gap-2">
-					<span>Covered</span>
+					<span>покрытый</span>
 					<span className="tabular-nums text-card-foreground">
-						{formatTokens(coverage.coveredTokens)} tokens
+						{formatTokens(coverage.coveredTokens)} токены
 					</span>
 				</div>
 				<div className="flex justify-between gap-2">
-					<span>Messages</span>
+					<span>Сообщения</span>
 					<span className="tabular-nums text-card-foreground">
 						{coverage.coveredCount} / {coverage.totalMessages}
 					</span>
 				</div>
 				<div className="flex justify-between gap-2">
-					<span>Chunk threshold</span>
+					<span>Чашечный порог</span>
 					<span className="tabular-nums text-card-foreground">
-						{formatTokens(chunkTokens)} tokens
+						{formatTokens(chunkTokens)} токены
 					</span>
 				</div>
 				<div className="flex justify-between gap-2">
-					<span>Last extraction</span>
+					<span>Последняя Извлечение знаний</span>
 					<span className="tabular-nums text-card-foreground">
 						{coverage.lastFoldedAt ? timeAgo(coverage.lastFoldedAt) : "—"}
 					</span>
 				</div>
 				{coverage.running && (
 					<div className="flex justify-between gap-2" data-testid="coverage-ring-running">
-						<span>Status</span>
-						<span className="text-card-foreground">extracting…</span>
+						<span>Статус</span>
+						<span className="text-card-foreground">Извлечение...</span>
 					</div>
 				)}
 				{!coverage.running && coverage.lastError && (

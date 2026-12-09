@@ -94,7 +94,7 @@ export function pluginAssetUrl(info: PluginInfo, path: string): string {
 const message = (error: unknown) => error instanceof Error ? error.message : String(error);
 
 function validateSettingsSchema(value: unknown): asserts value is import("@/src/core/plugin-ui").PluginSettingsSchema {
-	const invalid = (detail: string): never => { throw new Error(`Plugin settings mount must be a function or a valid row schema: ${detail}`); };
+	const invalid = (detail: string): never => { throw new Error(`Установка параметров плагина должна быть функцией или действующей схемой строки: ${detail}`); };
 	if (!value || typeof value !== "object" || Array.isArray(value) || !Array.isArray((value as { rows?: unknown }).rows)) invalid("rows must be an array");
 	const keys = new Set<string>();
 	for (const row of (value as { rows: Record<string, unknown>[] }).rows) {
@@ -231,7 +231,7 @@ export class PluginFrontendManager {
 	private async json(url: string, init?: RequestInit): Promise<unknown> {
 		const response = await this.host.fetch(url, init);
 		const body = await response.json();
-		if (!response.ok) throw new Error((body as { error?: string }).error ?? `Request failed (${response.status})`);
+		if (!response.ok) throw new Error((body as { error?: string }).error ?? `Запрос не был выполнен (${response.status})`);
 		return body;
 	}
 	private fenceCommunity() {
@@ -293,17 +293,17 @@ export class PluginFrontendManager {
 		const register = <T extends PluginView | PluginAction>(map: Map<string, T>, item: T, callback: "mount" | "run") => {
 			if (!this.current(life)) return () => {};
 			if (!item || typeof item.id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(item.id)) {
-				throw new Error("Plugin registration id must be a route-safe string of 1–128 characters, starting with a letter or number");
+				throw new Error("Идентификатор регистрации плагина должен быть маршрутно-безопасной строкой из 1-128 символов, начиная с буквы или номера");
 			}
-			if (typeof item.name !== "string" || !item.name.trim()) throw new Error("Plugin registration name must be a nonempty string");
+			if (typeof item.name !== "string" || !item.name.trim()) throw new Error("Регистрационное имя плагина должно быть непустой строкой");
 			const handler = callback === "mount" ? (item as PluginView).mount : (item as PluginAction).run;
-			if (typeof handler !== "function") throw new Error(`Plugin registration ${callback} must be a function`);
+			if (typeof handler !== "function") throw new Error(`Регистрация плагина ${callback} Должна быть функция`);
 			if (callback === "run") {
 				const action = item as PluginAction;
-				if (action.icon !== undefined && typeof action.icon !== "string") throw new Error("Plugin action icon must be SVG markup");
-				if (action.disabled !== undefined && typeof action.disabled !== "boolean" && typeof action.disabled !== "function") throw new Error("Plugin action disabled must be boolean or a predicate");
+				if (action.icon !== undefined && typeof action.icon !== "string") throw new Error("Иконка действия плагина должна быть разметкой SVG");
+				if (action.disabled !== undefined && typeof action.disabled !== "boolean" && typeof action.disabled !== "function") throw new Error("Отключенное действие плагина должно быть булевым или предикатом");
 			}
-			if (map.has(item.id)) throw new Error(`Duplicate plugin registration: ${item.id}`);
+			if (map.has(item.id)) throw new Error(`Двойная регистрация плагинов: ${item.id}`);
 			if (callback === "run" && (item as PluginAction).shortcut !== undefined) life.shortcuts.set(item.id, preparePluginShortcut((item as PluginAction).shortcut));
 			map.set(item.id, item); this.publish();
 			let registered = true;
@@ -354,7 +354,7 @@ export class PluginFrontendManager {
 		const registerSettings = ((settings: PluginSettingsRegistration) => {
 			if (!this.current(life)) return typeof settings === "function" ? () => {} : { update() {}, dispose() {} };
 			if (typeof settings !== "function") validateSettingsSchema(settings);
-			if (life.settings) throw new Error("Plugin settings are already registered");
+			if (life.settings) throw new Error("Настройки плагинов уже зарегистрированы");
 			let owned = settings;
 			life.settings = owned; this.publish();
 			let registered = true;
@@ -383,15 +383,15 @@ export class PluginFrontendManager {
 			registerAction: action => register(life.actions, action, "run"),
 			placeAction: placement => {
 				if (!this.current(life)) return () => {};
-				if (!placement || typeof placement.id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(placement.id)) throw new Error("Plugin placement id must be a route-safe string");
-				if (!life.actions.has(placement.actionId)) throw new Error("Plugin placement must reference a registered action");
-				if (!["top-bar", "sidebar", "graph"].includes(placement.location)) throw new Error("Unknown plugin action placement");
+				if (!placement || typeof placement.id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(placement.id)) throw new Error("Ид размещения плагинов должен быть маршрутно-безопасной строкой");
+				if (!life.actions.has(placement.actionId)) throw new Error("Размещение плагина должно ссылаться на зарегистрированное действие");
+				if (!["top-bar", "sidebar", "graph"].includes(placement.location)) throw new Error("Неизвестный плагин Action Placement");
 				if (placement.location === "top-bar") {
-					if (placement.sessions !== undefined && (!Array.isArray(placement.sessions) || placement.sessions.some(kind => kind !== "teaching" && kind !== "practice"))) throw new Error("Invalid plugin top-bar session targets");
-					if (placement.views !== undefined && (!Array.isArray(placement.views) || placement.views.some(id => typeof id !== "string" || !id))) throw new Error("Invalid plugin top-bar view targets");
-					if (!placement.sessions?.length && !placement.views?.length) throw new Error("Plugin top-bar placement requires explicit session or view targets");
+					if (placement.sessions !== undefined && (!Array.isArray(placement.sessions) || placement.sessions.some(kind => kind !== "teaching" && kind !== "practice"))) throw new Error("Недействительный плагин Top Bar Session Targets");
+					if (placement.views !== undefined && (!Array.isArray(placement.views) || placement.views.some(id => typeof id !== "string" || !id))) throw new Error("Недействительный плагин Top-Bar View Targets");
+					if (!placement.sessions?.length && !placement.views?.length) throw new Error("Размещение верхней панели плагина требует явной цели сеанса или просмотра");
 				}
-				if (life.placements.has(placement.id)) throw new Error(`Duplicate plugin placement: ${placement.id}`);
+				if (life.placements.has(placement.id)) throw new Error(`Двойное размещение плагинов: ${placement.id}`);
 				const owned = Object.freeze({ ...placement, ...(placement.location === "top-bar" ? {
 					...(placement.sessions ? { sessions: [...placement.sessions] } : {}), ...(placement.views ? { views: [...placement.views] } : {}),
 				} : {}) });
@@ -404,7 +404,7 @@ export class PluginFrontendManager {
 				if (!this.current(life)) return () => {};
 				const validated = preparePluginSubmissionInterceptor(definition);
 				const interceptor = Object.freeze({ ...validated, intercept: definition.intercept.bind(definition), ...(definition.hasPendingInput ? { hasPendingInput: definition.hasPendingInput.bind(definition) } : {}) });
-				if (life.submissionInterceptors.has(interceptor.id)) throw new Error(`Duplicate submission interceptor: ${interceptor.id}`);
+				if (life.submissionInterceptors.has(interceptor.id)) throw new Error(`Дублированный перехватчик представления: ${interceptor.id}`);
 				const controller = new AbortController();
 				const abort = () => controller.abort();
 				life.controller.signal.addEventListener("abort", abort, { once: true });
@@ -421,7 +421,7 @@ export class PluginFrontendManager {
 			},
 			get ui() {
 				if (!ui) {
-					if (!thisManager.host.createUi) throw new Error("Plugin UI host is unavailable");
+					if (!thisManager.host.createUi) throw new Error("UI-хост плагина недоступен");
 					ui = thisManager.host.createUi({ signal: life.controller.signal, pluginId: life.id, onError: error => thisManager.report(life, error) });
 				}
 				return ui;
@@ -452,19 +452,19 @@ export class PluginFrontendManager {
 			},
 			registerSettings,
 			call: async <T>(operation: string, input?: unknown) => {
-				if (!this.current(life)) throw new Error("Plugin is no longer active");
+				if (!this.current(life)) throw new Error("Плагин больше не активен");
 				const body = await this.json(`/api/plugins/${encodeURIComponent(info.id)}/call`, {
 					method: "POST", headers: { "content-type": "application/json" },
 					body: JSON.stringify({ operation, ...(input === undefined ? {} : { input }) }), signal: life.controller.signal,
 				}) as { result: T };
-				if (!this.current(life)) throw new Error("Plugin is no longer active");
+				if (!this.current(life)) throw new Error("Плагин больше не активен");
 				return body.result;
 			},
 			documents: {
 				toMarkdown: async (file, options) => {
 					const signal = options?.signal ? AbortSignal.any([life.controller.signal, options.signal]) : life.controller.signal;
 					const requireCurrent = () => {
-						if (!this.current(life)) throw new Error("Plugin is no longer active");
+						if (!this.current(life)) throw new Error("Плагин больше не активен");
 						signal.throwIfAborted();
 					};
 					requireCurrent();
@@ -492,11 +492,11 @@ export class PluginFrontendManager {
 		};
 		try {
 			if (manifest.styles && this.host.style) {
-				this.addCleanup(life, this.host.style(pluginAssetUrl(info, manifest.styles), () => this.report(life, new Error("Plugin stylesheet could not be loaded"))));
+				this.addCleanup(life, this.host.style(pluginAssetUrl(info, manifest.styles), () => this.report(life, new Error("Плагин таблицы стилей не может быть загружен"))));
 			}
 			const frontend = await this.host.importModule(pluginAssetUrl(info, manifest.main!));
 			if (!this.current(life)) return;
-			if (typeof frontend.activate !== "function") throw new Error("Plugin frontend must export activate(context)");
+			if (typeof frontend.activate !== "function") throw new Error("Plugin frontend должен экспортировать активацию (контекст)");
 			const cleanup = await frontend.activate(context);
 			if (typeof cleanup === "function") this.addCleanup(life, cleanup);
 			if (!this.current(life)) return;
@@ -557,26 +557,26 @@ export class PluginFrontendManager {
 				method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action, sha256: release.sha256 }),
 			}) as { restartRequired: boolean };
 			this.publish({ catalogOperation: { id, phase: "success", message: restartRequired
-				? `${name} was updated and is off. Restart LearnHarness before enabling it.`
-				: `${name} was installed and is off. Enable it from Installed if you trust it.` } });
+				? `${name} обновлён и пока выключен. Перезапустите LearnHarness перед включением.`
+				: `${name} установлен и пока выключен. Если вы доверяете плагину, включите его в разделе «Установленные».` } });
 			await this.reload(false);
 		} catch (error) {
-			this.publish({ catalogOperation: { id, phase: "error", message: `Could not ${action.toLowerCase()} ${name}: ${message(error)}` } });
+			this.publish({ catalogOperation: { id, phase: "error", message: `Не мог не ${action.toLowerCase()} ${name}: ${message(error)}` } });
 		}
 	}
 	async uninstallFromCatalog(info: PluginInfo) {
 		const { id, repository, revision } = info;
 		if (this.disposed || !this.snapshot.communityEnabled || this.snapshot.communityChanging || !repository || !this.snapshot.catalogUninstallableIds?.includes(id) || this.snapshot.catalogOperation?.phase === "pending" || this.pending.has(id)) return;
 		const name = info.manifest?.name ?? id;
-		this.publish({ catalogOperation: { id, phase: "pending", message: `Uninstalling ${name}…` } });
+		this.publish({ catalogOperation: { id, phase: "pending", message: `Удаление ${name}…` } });
 		try {
 			await this.json(`/api/plugin-catalog/${encodeURIComponent(id)}`, {
 				method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ repository, revision }),
 			});
-			this.publish({ catalogOperation: { id, phase: "success", message: `${name} was uninstalled. Its saved data was kept.` } });
+			this.publish({ catalogOperation: { id, phase: "success", message: `${name} Его сохраненные данные были сохранены.` } });
 			await this.reload(false);
 		} catch (error) {
-			this.publish({ catalogOperation: { id, phase: "error", message: `Could not uninstall ${name}: ${message(error)}` } });
+			this.publish({ catalogOperation: { id, phase: "error", message: `Не удалось удалить ${name}: ${message(error)}` } });
 		}
 	}
 	async refresh() {

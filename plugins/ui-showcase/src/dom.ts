@@ -81,7 +81,7 @@ export function family(ui: PluginUi, parent: HTMLElement, scope: Scope, id: stri
     current = new Scope(scope.signal);
     mount(body, current);
   };
-  button(ui, header, scope, `reset-${id}`, { label: "Reset", title: `Reset ${title.toLowerCase()} examples`, variant: "ghost", size: "xs", onClick: reset });
+  button(ui, header, scope, `reset-${id}`, { label: "Сбросить", title: `Сбросить ${title.toLowerCase()} примеры`, variant: "ghost", size: "xs", onClick: reset });
   scope.own(() => current?.dispose());
   reset();
 }

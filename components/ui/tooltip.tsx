@@ -65,7 +65,7 @@ type TooltipState = {
 const TooltipContext = React.createContext<TooltipState | null>(null)
 function useTooltip() {
   const value = React.useContext(TooltipContext)
-  if (!value) throw new Error("Tooltip parts require Tooltip")
+  if (!value) throw new Error("Требуется часть Tooltip")
   return value
 }
 
@@ -105,7 +105,7 @@ function transitArea(event: React.PointerEvent<HTMLElement>, target: HTMLElement
 
 function Tooltip({ children, open: openProp, defaultOpen, onOpenChange, delayDuration, disableHoverableContent = true }: React.ComponentProps<typeof TooltipPrimitive.Root>) {
   const provider = React.useContext(ProviderContext)
-  if (!provider) throw new Error("Tooltip requires TooltipProvider")
+  if (!provider) throw new Error("Tooltip требуется поставщику Tooltip")
   const identity = React.useRef({}).current
   const delayedOpen = React.useRef(false)
   const openTimer = React.useRef<Timer | null>(null)

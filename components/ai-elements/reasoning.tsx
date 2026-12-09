@@ -40,7 +40,7 @@ const ReasoningContext = createContext<ReasoningContextValue | null>(null);
 export const useReasoning = () => {
   const context = useContext(ReasoningContext);
   if (!context) {
-    throw new Error("Reasoning components must be used within Reasoning");
+    throw new Error("Компоненты рассуждения должны использоваться в рассуждении");
   }
   return context;
 };
@@ -141,9 +141,9 @@ export type ReasoningTriggerProps = ComponentProps<
    language; motion (spinner + shimmer) stays the working signal. */
 const defaultGetThinkingMessage = (isStreaming: boolean) => {
   if (isStreaming) {
-    return <Shimmer duration={1}>Thinking...</Shimmer>;
+    return <Shimmer duration={1}>Мыслить...</Shimmer>;
   }
-  return <p>AGENT’S THINKING</p>;
+  return <p>РАССУЖДЕНИЯ АГЕНТА</p>;
 };
 
 export const ReasoningTrigger = memo(
@@ -180,7 +180,7 @@ export const ReasoningTrigger = memo(
                 the component default (h-3) — IDENTICAL to the placeholder
                 spinner (owner, 2026-10-02): the handoff between the two
                 states must be visually seamless, one size everywhere. */}
-            {isStreaming && <BrailleSpinner label="Thinking" />}
+            {isStreaming && <BrailleSpinner label={"Размышления"} />}
             {getThinkingMessage(isStreaming)}
             <ChevronDownIcon
               className={cn(

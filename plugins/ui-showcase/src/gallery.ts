@@ -35,7 +35,7 @@ export function mountGallery(container: HTMLElement, ctx: PluginFrontendContext,
         thinkingPicker.update({ model, value: thinking }); render();
       },
     }, { signal: life.signal }));
-    thinkingPicker = life.widget(ui.mountThinkingPicker(example(body, "thinking-picker", "Thinking for this model"), {
+    thinkingPicker = life.widget(ui.mountThinkingPicker(example(body, "thinking-picker", "Глубина рассуждений модели"), {
       model, value: thinking, onChange(value) {
         if (life.signal.aborted) return;
         thinking = value; lastCallback = "thinking.onChange";
@@ -44,7 +44,7 @@ export function mountGallery(container: HTMLElement, ctx: PluginFrontendContext,
     }, { signal: life.signal }));
     let knowledge: readonly string[] = [];
     note(body, "Selection stays local to this demo. The host picker also offers source-management actions; those affect your real sources.");
-    const knowledgePicker = life.widget(ui.mountKnowledgePicker(example(body, "knowledge-picker", "Knowledge selection"), {
+    const knowledgePicker = life.widget(ui.mountKnowledgePicker(example(body, "knowledge-picker", "Выбор знаний"), {
       value: knowledge, onChange(value) {
         if (life.signal.aborted) return;
         knowledge = [...value]; lastCallback = "knowledge.onChange";
@@ -59,13 +59,13 @@ export function mountGallery(container: HTMLElement, ctx: PluginFrontendContext,
     note(body, "Send enters a local busy state and retains your draft. While busy with a nonempty draft, the host keeps Send available for steering. Clear the draft to expose Stop, or use Complete simulation, which is available throughout the busy state. Nothing is sent or saved.");
     let value = ""; let busy = false; let sends = 0; let lastCallback = "none";
     const show = readout(body, "composer");
-    const composer = life.widget(ui.mountComposer(example(body, "composer", "Independent composer"), {
-      value, placeholder: "Type a local draft", autoFocus: false, canSend: false,
+    const composer = life.widget(ui.mountComposer(example(body, "composer", "Отдельное поле ввода"), {
+      value, placeholder: "Введите местный проект", autoFocus: false, canSend: false,
       onChange(next) { if (!life.signal.aborted) { value = next; lastCallback = "onChange"; render(); } },
       onSend() { if (!life.signal.aborted && value.trim()) { busy = true; sends++; lastCallback = "onSend (local simulation)"; render(); } },
       onStop() { if (!life.signal.aborted) { busy = false; lastCallback = "onStop (local simulation)"; render(); } },
     }, { signal: life.signal }));
-    const complete = button(ui, body, life, "complete-composer", { label: "Complete simulation", disabled: true, variant: "outline", onClick() { busy = false; lastCallback = "simulation completed"; render(); } });
+    const complete = button(ui, body, life, "complete-composer", { label: "Полное моделирование", disabled: true, variant: "outline", onClick() { busy = false; lastCallback = "simulation completed"; render(); } });
     function render() { composer.update({ value, busy, canSend: !!value.trim() }); complete.update({ disabled: !busy }); show({ draft: value, busy, sends, lastCallback }); }
     render();
   });
@@ -74,22 +74,22 @@ export function mountGallery(container: HTMLElement, ctx: PluginFrontendContext,
     note(body, "Real dictation: explicitly choose Dictate or the microphone to use your configured speech provider. This can send audio to that provider and may incur cost. Nothing starts automatically. Finish awaits final transcript delivery; Cancel affects only this control's recording, not another owner.");
     let transcript = ""; let deliveries = 0; let lastCallback = "none";
     const show = readout(body, "dictation");
-    const dictation = ui.mountDictation(example(body, "dictation", "Host dictation control"), {
+    const dictation = ui.mountDictation(example(body, "dictation", "Диктовка приложения"), {
       onTranscript(text) { if (!life.signal.aborted) { transcript = join(transcript, text); deliveries++; lastCallback = "onTranscript"; render(); } },
     }, { signal: life.signal });
     life.own(() => dictation.dispose());
     const controls = row(body);
-    button(ui, controls, life, "dictate", { label: "Dictate", onClick() { lastCallback = "toggle requested (not recording status)"; render(); dictation.toggle(); } });
-    button(ui, controls, life, "finish-dictation", { label: "Finish dictation", variant: "outline", async onClick() {
+    button(ui, controls, life, "dictate", { label: "Диктовать", onClick() { lastCallback = "toggle requested (not recording status)"; render(); dictation.toggle(); } });
+    button(ui, controls, life, "finish-dictation", { label: "Закончить диктовку", variant: "outline", async onClick() {
       await dictation.finish();
       if (!life.signal.aborted) { lastCallback = "finish resolved after final delivery"; render(); }
     } });
-    button(ui, controls, life, "cancel-dictation", { label: "Cancel dictation", variant: "outline", onClick() { dictation.cancel(); lastCallback = "cancel requested"; render(); } });
+    button(ui, controls, life, "cancel-dictation", { label: "Отменить диктант", variant: "outline", onClick() { dictation.cancel(); lastCallback = "cancel requested"; render(); } });
     function render() { show({ transcript, deliveries, lastCallback }); }
     render();
   });
 
-  family(ui, root, scope, "standard-composer", "Standard composer", (body, life) => {
+  family(ui, root, scope, "standard-composer", "Стандартное поле ввода", (body, life) => {
     note(body, "Independent local model, thinking and draft state. Send waits for final dictation delivery through the host API before this local simulation and retains your draft. While busy with a nonempty draft, the host keeps Send available for steering. Clear the draft to expose Stop, or use Complete simulation, which is available throughout the busy state. The microphone explicitly starts real dictation using your configured speech provider; it may send audio and incur cost.");
     let value = ""; let model: PluginModelValue | undefined; let thinking: Thinking;
     let busy = false; let sends = 0; let deliveries = 0; let lastCallback = "none"; let lastSent = "";
@@ -98,7 +98,7 @@ export function mountGallery(container: HTMLElement, ctx: PluginFrontendContext,
     let complete: PluginWidgetHandle<PluginButtonProps>;
     const props = (): PluginStandardComposerProps => ({
       composer: {
-        value, busy, autoFocus: false, placeholder: "Independent local draft",
+        value, busy, autoFocus: false, placeholder: "Независимый местный проект",
         onChange(next) { if (!life.signal.aborted) { value = next; lastCallback = "composer.onChange"; render(); } },
         onSend() { if (!life.signal.aborted && value.trim()) { lastSent = value; busy = true; sends++; lastCallback = "composer.onSend (after final dictation; local simulation)"; render(); } },
         onStop() { if (!life.signal.aborted) { busy = false; lastCallback = "composer.onStop (local simulation)"; render(); } },
@@ -107,8 +107,8 @@ export function mountGallery(container: HTMLElement, ctx: PluginFrontendContext,
       thinking: { model, value: thinking, onChange(next) { if (!life.signal.aborted) { thinking = next; lastCallback = "thinking.onChange"; render(); } } },
       dictation: { onTranscript(text) { if (!life.signal.aborted) { value = join(value, text); deliveries++; lastCallback = "dictation.onTranscript (draft updated)"; render(); } } },
     });
-    composer = life.widget(ui.mountStandardComposer(example(body, "standard-composer", "Host standard composer"), props(), { signal: life.signal }));
-    complete = button(ui, body, life, "complete-standard-composer", { label: "Complete simulation", variant: "outline", disabled: true, onClick() { busy = false; lastCallback = "simulation completed"; render(); } });
+    composer = life.widget(ui.mountStandardComposer(example(body, "standard-composer", "Стандартное поле ввода"), props(), { signal: life.signal }));
+    complete = button(ui, body, life, "complete-standard-composer", { label: "Полное моделирование", variant: "outline", disabled: true, onClick() { busy = false; lastCallback = "simulation completed"; render(); } });
     function render() { composer.update(props()); complete.update({ disabled: !busy }); show({ draft: value, model: model ?? null, thinking: thinking ?? null, busy, sends, deliveries, lastSent, lastCallback }); }
     render();
   });
@@ -131,40 +131,40 @@ export function mountGallery(container: HTMLElement, ctx: PluginFrontendContext,
     const badges = row(body);
     for (const [id, props] of [
       ["neutral", { text: "Neutral" }],
-      ["green", { text: "Tests passed", color: "#22c55e" }],
-      ["red", { text: "Tests failed", color: "#ef4444" }],
-      ["amber", { text: "With hints", color: "#f59e0b" }],
+      ["green", { text: "Тесты пройдены", color: "#22c55e" }],
+      ["red", { text: "Тесты не пройдены", color: "#ef4444" }],
+      ["amber", { text: "С подсказками", color: "#f59e0b" }],
     ] as const) {
       life.widget(ui.mountBadge(example(badges, `badge-${id}`), props, { signal: life.signal }));
     }
-    button(ui, body, life, "button-disabled", { label: "Disabled", disabled: true, onClick() { throw new Error("Disabled example must not run"); } });
+    button(ui, body, life, "button-disabled", { label: "инвалид", disabled: true, onClick() { throw new Error("Инвалидный пример не должен работать"); } });
     const actions = row(body);
-    button(ui, actions, life, "button-async", { label: "Start async example", onClick() {
+    button(ui, actions, life, "button-async", { label: "Начните пример с асинхронизации", onClick() {
       if (pending || life.signal.aborted) return;
       lastCallback = "async callback pending";
       const promise = new Promise<void>(resolve => { pending = resolve; });
       render();
       return promise;
     } });
-    const complete = button(ui, actions, life, "complete-button-async", { label: "Complete async example", variant: "outline", disabled: true, onClick() { finish(); lastCallback = "async callback completed"; render(); } });
+    const complete = button(ui, actions, life, "complete-button-async", { label: "Полный пример асинхронизации", variant: "outline", disabled: true, onClick() { finish(); lastCallback = "async callback completed"; render(); } });
     function finish() { const resolve = pending; pending = undefined; resolve?.(); }
     life.own(finish);
     function render() { complete.update({ disabled: !pending }); show({ clicks, pending: !!pending, lastCallback }); }
     render();
   });
 
-  family(ui, root, scope, "settings", "Settings rows", (body, life) => {
+  family(ui, root, scope, "settings", "Строки настроек", (body, life) => {
     note(body, "All values stay local. Text must contain at least three non-space characters. Number and slider values must be whole numbers in their displayed range. Invalid edits are rejected by the host before onChange.");
     let enabled = true; let text = "Example"; let choice = "first"; let count = 3; let amount = 50; let lastCallback = "none";
     const show = readout(body, "settings");
     const update = (key: string, apply: () => void) => { if (!life.signal.aborted) { apply(); lastCallback = `${key}.onChange`; render(); } };
     const schema = (): PluginSettingsSchema => ({ rows: [
-      { key: "toggle", type: "toggle", label: "Toggle example", description: "A local boolean value.", value: enabled, onChange: value => update("toggle", () => { enabled = value; }) },
-      { key: "text", type: "text", label: "Text example", description: "At least three non-space characters.", value: text, validate: value => value.trim().length < 3 ? "Enter at least three non-space characters." : undefined, onChange: value => update("text", () => { text = value; }) },
-      { key: "dropdown", type: "dropdown", label: "Dropdown example", description: "Choose one of two local options.", value: choice, options: [{ value: "first", label: "First option" }, { value: "second", label: "Second option" }], onChange: value => update("dropdown", () => { choice = value; }) },
-      { key: "number", type: "number", label: "Number example", description: "Whole number from 1 to 10.", value: count, min: 1, max: 10, step: 1, validate: value => Number.isInteger(value) ? undefined : "Enter a whole number.", onChange: value => update("number", () => { count = value; }) },
-      { key: "slider", type: "slider", label: "Slider example", description: "Whole number from 0 to 100.", value: amount, min: 0, max: 100, step: 1, validate: value => Number.isInteger(value) ? undefined : "Choose a whole number.", onChange: value => update("slider", () => { amount = value; }) },
-      { key: "disabled", type: "text", label: "Disabled example", description: "This row cannot be edited.", value: "Unavailable", disabled: true, onChange() {} },
+      { key: "toggle", type: "toggle", label: "Пример переключателя", description: "Местная булева ценность.", value: enabled, onChange: value => update("toggle", () => { enabled = value; }) },
+      { key: "text", type: "text", label: "Текстовый пример", description: "По крайней мере, три некосмических персонажа.", value: text, validate: value => value.trim().length < 3 ? "Введите хотя бы три символа, кроме пробелов." : undefined, onChange: value => update("text", () => { text = value; }) },
+      { key: "dropdown", type: "dropdown", label: "Пример Dropdown", description: "Выберите один из двух местных вариантов.", value: choice, options: [{ value: "first", label: "Первый вариант" }, { value: "second", label: "Второй вариант" }], onChange: value => update("dropdown", () => { choice = value; }) },
+      { key: "number", type: "number", label: "Пример номера", description: "Целое число от 1 до 10.", value: count, min: 1, max: 10, step: 1, validate: value => Number.isInteger(value) ? undefined : "Введите целое число.", onChange: value => update("number", () => { count = value; }) },
+      { key: "slider", type: "slider", label: "Пример слайдера", description: "Целое число от 0 до 100.", value: amount, min: 0, max: 100, step: 1, validate: value => Number.isInteger(value) ? undefined : "Выберите целое число.", onChange: value => update("slider", () => { amount = value; }) },
+      { key: "disabled", type: "text", label: "Инвалидный пример", description: "Эту строку нельзя редактировать.", value: "Unavailable", disabled: true, onChange() {} },
     ] });
     const settings = life.widget(ui.mountSettingsRows(example(body, "settings-rows"), schema(), { signal: life.signal }));
     function render() { settings.update(schema()); show({ enabled, text, choice, count, amount, lastCallback }); }
@@ -179,12 +179,12 @@ export function mountGallery(container: HTMLElement, ctx: PluginFrontendContext,
 
   family(ui, root, scope, "tree", "Directory / tree", (body, life) => mountTreeDemo(ui, body, life));
 
-  family(ui, root, scope, "worker-results", "Worker results", (body, life) => {
+  family(ui, root, scope, "worker-results", "Результаты задач", (body, life) => {
     note(body, "Twelve static examples: all four terminal statuses with all three presentations. No workers are started.");
     for (const status of ["succeeded", "failed", "cancelled", "interrupted"] as const) {
       for (const presentation of ["collapsed", "card", "plain"] as const) {
         life.widget(ui.mountWorkerResult(example(body, `worker-${status}-${presentation}`, `${status} / ${presentation}`), {
-          label: "Example worker", status, presentation,
+          label: "Пример работника", status, presentation,
           text: `**Static example:** ${status}. No worker was run.`,
         }, { signal: life.signal }));
       }
@@ -200,7 +200,7 @@ export function mountGallery(container: HTMLElement, ctx: PluginFrontendContext,
     let opens = 0; let closed = 0; let lastCallback = "none";
     const show = readout(body, "surfaces");
     const render = () => show({ target: "current page", opens, closed, lastCallback });
-    button(ui, body, life, "open-surface", { label: "Open surface", variant: "outline", onClick() {
+    button(ui, body, life, "open-surface", { label: "Открытая поверхность", variant: "outline", onClick() {
       if (life.signal.aborted) return;
       opens++; lastCallback = "openSurface (current page body)"; render();
       life.widget(openPageSurfaceDemo(ui, life.signal, () => {

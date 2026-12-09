@@ -11,8 +11,8 @@ import type { ChatDeleteMode, ChatListItem, FolderDeletionScope } from "@/src/co
 export const TRACES_COPY = {
 	testid: "delete-traces",
 	checkbox: "delete-traces-checkbox",
-	title: "Also remove its graph traces",
-	body: "This session’s topics, links, and events leave the graph too. Topics other sessions or imported notes also cover survive; topics only this session created are removed entirely.",
+	title: "Также удалите свои графовые следы",
+	body: "Темы, ссылки и события этой сессии также выходят из графика.Темы других сессий или импортные заметки также охватывают выживание; темы, созданные только этой сессией, полностью удаляются.",
 };
 
 export interface DeleteDialogCopy {
@@ -24,10 +24,10 @@ export interface DeleteDialogCopy {
 }
 
 export const SESSION_DELETE_COPY: DeleteDialogCopy = {
-	label: "Delete session",
+	label: "Удалить занятие",
 	testid: "delete-session-dialog",
-	heading: "Delete session?",
-	body: "This permanently removes the session — its messages, background jobs, and extraction records. Everything it added to the graph stays unless you check below. This cannot be undone.",
+	heading: "Удалить занятие?",
+	body: "Это навсегда удаляет сеанс — его сообщения, фоновые задания и записи извлечения. Все, что он добавил в график, остается, если вы не проверите ниже. Это не может быть отменено.",
 	traces: TRACES_COPY,
 };
 
@@ -38,16 +38,16 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
 export function folderDeleteCopy(input: { sessions: number; subfolders: number; notes: number; parentName: string | null }): DeleteDialogCopy {
 	const what = [count(input.sessions, "session", "sessions"), ...(input.subfolders ? [count(input.subfolders, "subfolder", "subfolders")] : [])].join(" and ");
 	const notes = input.notes
-		? ` ${count(input.notes, "imported notes file", "imported notes files")} inside ${input.notes === 1 ? "moves" : "move"} to ${input.parentName === null ? "the top level" : `“${input.parentName}”`}.`
+		? ` ${count(input.notes, "файл с заметками", "файлы с заметками")} внутри ${input.notes === 1 ? "moves" : "move"} то ${input.parentName === null ? "верхний уровень" : `“${input.parentName}”`}.`
 		: "";
 	return {
-		label: "Delete folder",
+		label: "Удалить папку",
 		testid: "delete-folder-dialog",
-		heading: "Delete folder?",
-		body: `This permanently removes the folder and the ${what} inside — the sessions’ messages, background jobs, and extraction records. Everything they added to the graph stays unless you check below.${notes} This cannot be undone.`,
+		heading: "Удалить папку?",
+		body: `Это навсегда удаляет папку и ${what} Внутри — сообщения сеансов, фоновые задания и записи извлечения. Все, что они добавили в график, остается, если вы не проверите ниже.${notes} Это нельзя отменить.`,
 		traces: {
-			title: "Also remove their graph traces",
-			body: "These sessions’ topics, links, and events leave the graph too. Topics other sessions or imported notes also cover survive; topics only these sessions created are removed entirely.",
+			title: "Также удалите свои графовые следы.",
+			body: "Темы, ссылки и события этих сессий также выходят из графика.Темы других сессий или импортные заметки также охватывают выживание; темы, созданные только этими сессиями, полностью удаляются.",
 		},
 	};
 }
@@ -119,13 +119,13 @@ export function DeleteSessionDialog({
 			if (!res.ok) {
 				// 409 (turn/jobs running) and 503 (extraction winding down) are
 				// both retryable — keep the dialog open, show the server's line.
-				setFailure({ code: body.code ?? "error", error: body.error ?? `Delete failed (${res.status})` });
+				setFailure({ code: body.code ?? "error", error: body.error ?? `Исключить не удалось (${res.status})` });
 				setBusy(false);
 				return;
 			}
 			onDeleted(chat.id, mode, body.graphRevision ?? 0);
 		} catch {
-			setFailure({ code: "network", error: "Delete failed — network error. Try again." });
+			setFailure({ code: "network", error: "Удалить не удалось - ошибка сети." });
 			setBusy(false);
 		}
 	};
@@ -224,7 +224,7 @@ export function DeleteSessionBody({
 						disabled={busy}
 						className="ml-3 text-xs text-foreground underline-offset-2 hover:underline disabled:opacity-40"
 					>
-						Try again
+						Попробуйте еще раз.
 					</button>
 				</div>
 			)}
@@ -239,7 +239,7 @@ export function DeleteSessionBody({
 					disabled={busy}
 					className="rounded-sm px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
 				>
-					Cancel
+					Отмена
 				</button>
 				<button
 					type="button"
@@ -248,7 +248,7 @@ export function DeleteSessionBody({
 					disabled={busy}
 					className="rounded-sm border border-destructive/50 bg-destructive/10 px-3 py-1.5 text-xs text-destructive transition-colors hover:bg-destructive/20 disabled:opacity-40"
 				>
-					{busy ? "Deleting…" : "Delete"}
+					{busy ? "Удаление..." : "Удалить"}
 				</button>
 			</div>
 		</div>
@@ -292,17 +292,17 @@ export function DeleteFolderDialog({
 			});
 			const body = (await res.json()) as { error?: string; code?: string; graphRevision?: number; deletedChatIds?: string[] };
 			if (body.code === "folder_scope_changed" || body.code === "not_found") {
-				onStale(body.error ?? "This folder changed. Nothing was deleted.");
+				onStale(body.error ?? "Эта папка изменилась, ничего не было удалено.");
 				return;
 			}
 			if (!res.ok) {
-				setFailure({ code: body.code ?? "error", error: body.error ?? `Delete failed (${res.status})` });
+				setFailure({ code: body.code ?? "error", error: body.error ?? `Исключить не удалось (${res.status})` });
 				setBusy(false);
 				return;
 			}
 			onDeleted({ deletedChatIds: body.deletedChatIds ?? [], graphRevision: body.graphRevision ?? 0 });
 		} catch {
-			setFailure({ code: "network", error: "Delete failed — network error. Try again." });
+			setFailure({ code: "network", error: "Удалить не удалось - ошибка сети." });
 			setBusy(false);
 		}
 	};

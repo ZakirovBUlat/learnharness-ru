@@ -36,6 +36,12 @@ function selectMessage(feed, dismissed) {
 	return newest && !dismissed.has(newest.id) ? newest : null;
 }
 
+async function localizeAnnouncement(message) {
+	if (message?.id !== "release-v0.8.0" || message.publishedAt !== "2026-12-05T11:15:26Z") return message;
+	const bodyMarkdown = await fs.readFile(path.join(__dirname, "locales", "release-v0.8.0.ru.md"), "utf8");
+	return { ...message, bodyMarkdown };
+}
+
 async function fetchFeed(signal, fetchImpl) {
 	const response = await fetchImpl(FEED_URL, {
 		credentials: "omit", referrerPolicy: "no-referrer", redirect: "error", signal,
@@ -79,15 +85,15 @@ function dismissalStore(profileDir) {
 			}
 			try {
 				const stat = await handle.stat();
-				if (stat.size > MAX_FEED_BYTES || !stat.isFile()) throw new Error("Invalid startup message dismissal file");
+				if (stat.size > MAX_FEED_BYTES || !stat.isFile()) throw new Error("Недействительный файл увольнения сообщения о запуске");
 				const ids = JSON.parse(await handle.readFile("utf8"));
-				if (!Array.isArray(ids) || !ids.every(validId)) throw new Error("Invalid startup message dismissals");
+				if (!Array.isArray(ids) || !ids.every(validId)) throw new Error("Недействительное сообщение о запуске увольнения");
 				return new Set(ids);
 			} finally { await handle.close(); }
 		},
 		async write(ids) {
 			const body = JSON.stringify([...ids]);
-			if (Buffer.byteLength(body, "utf8") > MAX_FEED_BYTES) throw new Error("Too many startup message dismissals");
+			if (Buffer.byteLength(body, "utf8") > MAX_FEED_BYTES) throw new Error("Слишком много сообщений о запуске");
 			const temporary = `${file}.${randomUUID()}.tmp`;
 			try {
 				await fs.writeFile(temporary, body, { mode: 0o600, flag: "wx", flush: true });
@@ -144,7 +150,7 @@ function startMessages(win, store, { fetchImpl = globalThis.fetch, windowMs = ST
 	}, { once: true });
 	// Let createWindow initiate the local navigation before doing any feed work.
 	const candidate = Promise.resolve().then(() => lifetime.signal.aborted ? [] : Promise.all([fetchFeed(lifetime.signal, fetchImpl), store.read(), ready]))
-		.then(([feed, ids, shown]) => shown && { message: selectMessage(feed, ids), ids })
+		.then(async ([feed, ids, shown]) => shown && { message: await localizeAnnouncement(selectMessage(feed, ids)), ids })
 		.catch(() => null);
 	let requested = false;
 	let offered = null;

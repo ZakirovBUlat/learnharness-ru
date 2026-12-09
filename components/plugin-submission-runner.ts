@@ -98,19 +98,19 @@ export class SubmissionAttempt {
 				open = false;
 				if (this.signal.aborted || !owner.isCurrent() || !this.current()) { this.cancel(); throw aborted(); }
 				owner.report(error); this.cancel();
-				throw new Error(`Could not prepare submission (${owner.pluginName}): ${error instanceof Error ? error.message : String(error)}. Your input has been kept.`);
+				throw new Error(`Не смог подготовить представление (см.${owner.pluginName}): ${error instanceof Error ? error.message : String(error)}Ваш вклад был сохранен.`);
 			}
 		}
 		this.check(); return result;
 	}
 	preparationFailure(error: unknown): Error {
 		const message = error instanceof Error ? error.message : String(error);
-		if (message.startsWith("Could not prepare submission (")) return error as Error;
+		if (message.startsWith("Не смог подготовить представление (см.")) return error as Error;
 		if (this.lastOwner) {
 			this.lastOwner.report(error);
-			return new Error(`Could not prepare submission (${this.lastOwner.pluginName}): ${message}. Your input has been kept.`);
+			return new Error(`Не смог подготовить представление (см.${this.lastOwner.pluginName}): ${message}Ваш вклад был сохранен.`);
 		}
-		return new Error(`${message}${message.includes("Your input has been kept.") ? "" : ". Your input has been kept."}`);
+		return new Error(`${message}${message.includes("Введённый текст сохранён.") ? "" : ". Введённый текст сохранён."}`);
 	}
 	/** Freeze observer registration before the first POST. */
 	deliver() { this.check(); this.phase = "delivering"; this.changed(); }

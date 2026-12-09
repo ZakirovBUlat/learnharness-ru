@@ -24,17 +24,17 @@ const fail = (message) => { throw new Error(message); };
 function requiredText(value, label) { if (typeof value !== 'string' || !value.trim()) fail(`${label} must not be blank.`); return value; }
 function validateSettings(patch, old) {
   const allowed = new Set(['retention', 'learningSteps', 'relearningSteps', 'dayStart', 'chunkBudget', 'modelOverride', 'thinkingOverride']);
-  for (const key of Object.keys(patch)) if (!allowed.has(key)) fail(`Unsupported setting: ${key}`);
+  for (const key of Object.keys(patch)) if (!allowed.has(key)) fail(`Неподдерживаемая настройка: ${key}`);
   const s = { ...old, ...patch };
   if (s.thinkingOverride === null) delete s.thinkingOverride;
-  if (!Number.isFinite(s.retention) || s.retention < .7 || s.retention > .99) fail('Desired retention must be between 70% and 99%.');
+  if (!Number.isFinite(s.retention) || s.retention < .7 || s.retention > .99) fail("Желаемое удержание должно составлять от 70% до 99%.");
   for (const key of ['learningSteps', 'relearningSteps']) {
-    if (!Array.isArray(s[key]) || !s[key].length || s[key].some((v, i, a) => !Number.isSafeInteger(v) || v < 1 || v >= 1440 || (i > 0 && v <= a[i - 1]))) fail('Use nonempty, increasing whole-minute steps shorter than one day.');
+    if (!Array.isArray(s[key]) || !s[key].length || s[key].some((v, i, a) => !Number.isSafeInteger(v) || v < 1 || v >= 1440 || (i > 0 && v <= a[i - 1]))) fail("Используйте непустые, увеличивая целые минуты шагов короче, чем один день.");
   }
-  if (!Number.isInteger(s.dayStart) || s.dayStart < 0 || s.dayStart > 23) fail('Study-day start must be a whole hour from 0 to 23.');
-  if (!Number.isSafeInteger(s.chunkBudget) || s.chunkBudget < 1) fail('Input budget must be a positive safe whole number.');
-  if (s.modelOverride !== null && (!s.modelOverride || typeof s.modelOverride.provider !== 'string' || typeof s.modelOverride.id !== 'string')) fail('Invalid model override.');
-  if (s.thinkingOverride !== undefined && !['off', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'].includes(s.thinkingOverride)) fail('Invalid thinking level.');
+  if (!Number.isInteger(s.dayStart) || s.dayStart < 0 || s.dayStart > 23) fail("Начало учебного дня должно составлять целый час с 0 до 23.");
+  if (!Number.isSafeInteger(s.chunkBudget) || s.chunkBudget < 1) fail("Вводный бюджет должен быть положительным целым числом.");
+  if (s.modelOverride !== null && (!s.modelOverride || typeof s.modelOverride.provider !== 'string' || typeof s.modelOverride.id !== 'string')) fail("Недействительная модель отменяется.");
+  if (s.thinkingOverride !== undefined && !['off', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'].includes(s.thinkingOverride)) fail("Неверный уровень мышления.");
   return s;
 }
 function validateResult(result, context) {
@@ -57,19 +57,19 @@ function validateResult(result, context) {
 function pack(graph, ids, state) {
   const nodes = new Map(graph.propositions.map(n => [n.id, n]));
   const targets = [...new Set(ids)];
-  if (!targets.length) fail('Select at least one proposition.');
-  for (const id of targets) if (!nodes.has(id)) fail(`Selected proposition is no longer in the graph: ${id}`);
+  if (!targets.length) fail("Выберите хотя бы одно предложение.");
+  for (const id of targets) if (!nodes.has(id)) fail(`Выбранное предложение больше не находится в графе: ${id}`);
   function assemble(selected) {
     const selectedSet = new Set(selected);
     const chains = graph.chains.filter(c => selectedSet.has(c.conclusion) || c.premises.some(id => selectedSet.has(id)));
     const needed = new Set([...selected, ...chains.flatMap(c => [...c.premises, c.conclusion])]);
     const propositions = [...needed].map(id => {
-      const n = nodes.get(id); if (!n) fail(`Incomplete reasoning chain: ${id}`);
+      const n = nodes.get(id); if (!n) fail(`Неполная цепочка рассуждений: ${id}`);
       return { id, name: n.name, statement: n.statement };
     });
     const sources = selected.map(id => {
       const node = nodes.get(id), sourceId = node.provenance[0]?.chatId;
-      if (!sourceId) fail(`No birth source is recorded for ${node.name}.`);
+      if (!sourceId) fail(`Источники рождения не регистрируются ${node.name}.`);
       const label = graph.sessions[sourceId] ?? (graph.fileSources[sourceId] ? path.basename(graph.fileSources[sourceId]) : sourceId);
       return { propositionId: id, sourceId, label, node };
     });
@@ -96,11 +96,11 @@ function pack(graph, ids, state) {
 }
 
 function activate(ctx) {
-  if (!ctx.workers?.register || !ctx.learning?.graph) fail('This app build does not provide the plugin capabilities required by Flashcards.');
+  if (!ctx.workers?.register || !ctx.learning?.graph) fail("Эта сборка приложений не предоставляет возможности плагина, требуемые Flashcards.");
   const store = openStore(ctx.dataDirectory);
   const preflights = new Map(), tickets = new Map(), observers = new Map(), applicationErrors = new Map();
   let disposed = false, sourceCleanupError = null;
-  const alive = () => { if (disposed || ctx.signal.aborted) fail('Flashcards is disabled.'); };
+  const alive = () => { if (disposed || ctx.signal.aborted) fail("Флэш-карты отключены."); };
   const notify = (topic = 'changed') => { if (!disposed && !ctx.signal.aborted) ctx.events.emit(topic); };
   function change(update, topic) { alive(); const result = store.change(update); notify(topic); return result; }
   // Commit metadata removal first; a durable queue makes file cleanup retryable
@@ -113,15 +113,15 @@ function activate(ctx) {
       change(s => { delete s.pendingSourceRemovals; });
       sourceCleanupError = null;
     } catch (error) {
-      sourceCleanupError = `Content was deleted, but saved-file cleanup is pending: ${error.message}. Retry deletion or reload Flashcards to finish cleanup.`;
+      sourceCleanupError = `Содержимое было удалено, но очистка сохраненных файлов находится на рассмотрении: ${error.message}Удаление или перезагрузка Flashcards для завершения очистки.`;
       throw new Error(sourceCleanupError);
     }
   }
   try { finishSourceCleanup(); } catch { /* expose pending cleanup in the view; retry on deletion or next activation */ }
-  function graphNow() { const g = ctx.learning.graph(); if (!Array.isArray(g.propositions) || !Array.isArray(g.chains)) fail('Could not read the knowledge graph.'); return g; }
-  const prop = (s, id) => Object.hasOwn(s.propositions, id) ? s.propositions[id] : fail('Proposition not found.');
-  const deck = (s, id) => s.decks.find(d => d.id === id) ?? fail('Deck not found.');
-  const fileSource = (s, id) => Object.hasOwn(s.fileSources ?? {}, id) ? s.fileSources[id] : fail('File source not found.');
+  function graphNow() { const g = ctx.learning.graph(); if (!Array.isArray(g.propositions) || !Array.isArray(g.chains)) fail("Не смог прочитать граф знаний."); return g; }
+  const prop = (s, id) => Object.hasOwn(s.propositions, id) ? s.propositions[id] : fail("Предложение не найдено.");
+  const deck = (s, id) => s.decks.find(d => d.id === id) ?? fail("Палуба не найдена.");
+  const fileSource = (s, id) => Object.hasOwn(s.fileSources ?? {}, id) ? s.fileSources[id] : fail("Источник файла не найден.");
   function liveIds(s) { return new Set([...graphNow().propositions.map(p => p.id), ...Object.values(s.propositions).filter(isLocal).map(p => p.id)]); }
   function counts(s, now) {
     const { start, end } = scheduler.dayBounds(now, s.settings.dayStart);
@@ -157,7 +157,7 @@ function activate(ctx) {
         const b = s.batches.find(b => b.id === batchId), c = b?.chunks.find(c => c.id === chunkId);
         if (!c || c.status === 'applied' || ['failed', 'cancelled', 'interrupted'].includes(c.status)) return;
         if (b.cancelRequested) { c.status = 'cancelled'; finishBatch(s, b); return; }
-        if (task.status !== 'succeeded') { c.status = task.status === 'cancelled' ? 'cancelled' : task.status === 'interrupted' ? 'interrupted' : 'failed'; c.error = `Worker did not return a result (${task.error?.code || task.status}). Check Background agents for details.`; finishBatch(s, b); return; }
+        if (task.status !== 'succeeded') { c.status = task.status === 'cancelled' ? 'cancelled' : task.status === 'interrupted' ? 'interrupted' : 'failed'; c.error = `Работник не вернул результат.${task.error?.code || task.status}Проверь справочных агентов на предмет деталей.`; finishBatch(s, b); return; }
         let added = 0;
         if (b.kind === 'file') {
           const source = fileSource(s, b.sourceId), destination = deck(s, source.deckId);
@@ -188,7 +188,7 @@ function activate(ctx) {
         c.status = 'applied'; c.added = added; finishBatch(s, b);
       }, 'batch-changed');
       applicationErrors.delete(chunkId);
-    } catch (error) { applicationErrors.set(chunkId, `Result could not be saved: ${error.message}`); notify('batch-changed'); }
+    } catch (error) { applicationErrors.set(chunkId, `Результат не удалось спасти: ${error.message}`); notify('batch-changed'); }
   }
   function watch(batchId, chunkId, taskId) {
     if (observers.has(taskId)) return;
@@ -210,7 +210,7 @@ function activate(ctx) {
       if (['applied', 'failed', 'cancelled', 'interrupted'].includes(c.status)) continue;
       const t = tasks.find(t => t.requestId === c.requestId);
       if (!t) {
-        if (c.taskId && !b.cancelRequested) { applicationErrors.set(c.id, 'The worker record could not be read. No result has been assumed.'); continue; }
+        if (c.taskId && !b.cancelRequested) { applicationErrors.set(c.id, "Запись рабочего не могла быть прочитана."); continue; }
         change(s => { const batch = s.batches.find(x => x.id === b.id), chunk = batch.chunks.find(x => x.id === c.id); chunk.status = batch.cancelRequested ? 'cancelled' : 'interrupted'; finishBatch(s, batch); }, 'batch-changed'); continue;
       }
       if (['succeeded', 'failed', 'cancelled', 'interrupted'].includes(t.status)) applyOutcome(b.id, c.id, t);
@@ -227,28 +227,28 @@ function activate(ctx) {
   async function resolveModel(settings) {
     const catalog = await ctx.inference.catalog(); alive();
     const pin = settings.modelOverride ? { model: settings.modelOverride } : catalog.slots?.cheap;
-    if (!pin?.model) fail('Configure the cheap model slot or choose a Flashcards model override.');
+    if (!pin?.model) fail("Настройте дешевый слот для модели или выберите модель Flashcards.");
     const entry = catalog.models.find(m => m.provider === pin.model.provider && m.id === pin.model.id);
-    if (!entry) fail('The selected model is unavailable. Choose a configured model.');
+    if (!entry) fail("Выбранная модель недоступна. Выберите настроенную модель.");
     const thinkingLevel = settings.thinkingOverride ?? pin.thinkingLevel;
-    if (thinkingLevel && !entry.supportedLevels.includes(thinkingLevel)) fail('The selected thinking level is not supported by this model.');
+    if (thinkingLevel && !entry.supportedLevels.includes(thinkingLevel)) fail("Выбранный уровень мышления не поддерживается этой моделью.");
     return { spec: { ...pin.model, ...(thinkingLevel ? { thinkingLevel } : {}) }, entry };
   }
-  function register(name, handler) { ctx.handle(name, (input = {}) => { alive(); if (!input || typeof input !== 'object' || Array.isArray(input)) fail('Invalid operation input.'); return handler(input); }); }
+  function register(name, handler) { ctx.handle(name, (input = {}) => { alive(); if (!input || typeof input !== 'object' || Array.isArray(input)) fail("Недействительный вход операции."); return handler(input); }); }
   register('get-state', view);
   register('get-catalog', () => ctx.inference.catalog());
   register('save-settings', patch => { change(s => { s.settings = validateSettings(patch, s.settings); }); return view(); });
-  register('create-deck', ({ name }) => { change(s => s.decks.push({ id: randomUUID(), name: requiredText(name, 'Deck name').trim(), newLimit: 20, propositionIds: [] })); return view(); });
+  register('create-deck', ({ name }) => { change(s => s.decks.push({ id: randomUUID(), name: requiredText(name, 'Название колоды').trim(), newLimit: 20, propositionIds: [] })); return view(); });
   function createManualCard(input, newTarget) {
-    const requestId = requiredText(input.requestId, 'Request ID');
+    const requestId = requiredText(input.requestId, 'Идентификатор запроса');
     const question = requiredText(input.question, 'Question'), answer = requiredText(input.answer, 'Answer');
     const destination = newTarget
-      ? { deckId: requiredText(input.deckId, 'Deck ID'), name: requiredText(input.name, 'Name').trim() }
-      : { propositionId: requiredText(input.propositionId, 'Target ID') };
+      ? { deckId: requiredText(input.deckId, 'Идентификатор колоды'), name: requiredText(input.name, 'Name').trim() }
+      : { propositionId: requiredText(input.propositionId, 'Идентификатор цели') };
     const hash = fingerprint({ kind: newTarget ? 'create-card' : 'create-cue', ...destination, question, answer });
     const prior = store.get().creationReceipts?.find(r => r.requestId === requestId);
     if (prior) {
-      if (prior.hash !== hash) fail('This request ID was already used for different work.');
+      if (prior.hash !== hash) fail("Этот идентификатор запроса уже использовался для различных работ.");
       return { state: view(), propositionId: prior.propositionId, cueId: prior.cueId };
     }
     const created = change(s => {
@@ -259,7 +259,7 @@ function activate(ctx) {
         s.propositions[p.id] = p; d.propositionIds.push(p.id);
       } else {
         p = prop(s, destination.propositionId);
-        if (!isLocal(p) && !graphNow().propositions.some(node => node.id === p.id)) fail('The target is no longer in the graph.');
+        if (!isLocal(p) && !graphNow().propositions.some(node => node.id === p.id)) fail("Целевой точки больше нет на графике.");
       }
       const cue = { id: randomUUID(), question, answer, latestRating: null };
       p.cues.push(cue); p.version++;
@@ -274,34 +274,34 @@ function activate(ctx) {
   register('save-deck', patch => {
     change(s => {
       const d = deck(s, patch.id);
-      if (Object.hasOwn(patch, 'name')) d.name = requiredText(patch.name, 'Deck name').trim();
-      if (Object.hasOwn(patch, 'newLimit')) { if (!Number.isSafeInteger(patch.newLimit) || patch.newLimit < 0) fail('Daily limit must be a nonnegative safe whole number.'); d.newLimit = patch.newLimit; }
+      if (Object.hasOwn(patch, 'name')) d.name = requiredText(patch.name, 'Название колоды').trim();
+      if (Object.hasOwn(patch, 'newLimit')) { if (!Number.isSafeInteger(patch.newLimit) || patch.newLimit < 0) fail("Суточный лимит должен быть неотрицательным целым числом."); d.newLimit = patch.newLimit; }
       for (const source of Object.values(s.fileSources ?? {})) if (source.deckId === d.id) { source.deckName = d.name; source.newLimit = d.newLimit; }
     }); return view();
   });
   function deleteContent(input) {
-    const requestId = requiredText(input.requestId, 'Request ID');
+    const requestId = requiredText(input.requestId, 'Идентификатор запроса');
     const ids = key => {
       const values = input[key] === undefined ? [] : input[key];
-      if (!Array.isArray(values) || values.some(id => typeof id !== 'string' || !id.trim())) fail(`Invalid ${key} deletion selection.`);
+      if (!Array.isArray(values) || values.some(id => typeof id !== 'string' || !id.trim())) fail(`недействительный ${key} Выбор удаления.`);
       return [...new Set(values)].sort();
     };
     const scope = { deckIds: ids('deckIds'), propositionIds: ids('propositionIds'), cueIds: ids('cueIds'), deleteEmptyDecks: input.deleteEmptyDecks, revision: input.revision };
-    if (typeof scope.deleteEmptyDecks !== 'boolean' || !Number.isSafeInteger(scope.revision)) fail('Invalid deletion options.');
-    if (!scope.deckIds.length && !scope.propositionIds.length && !scope.cueIds.length) fail('Select content to delete.');
+    if (typeof scope.deleteEmptyDecks !== 'boolean' || !Number.isSafeInteger(scope.revision)) fail("Неверные варианты удаления.");
+    if (!scope.deckIds.length && !scope.propositionIds.length && !scope.cueIds.length) fail("Выберите контент для удаления.");
     const hash = fingerprint(scope), prior = store.get().deletionReceipts?.find(r => r.requestId === requestId);
     if (prior) {
-      if (prior.hash !== hash) fail('This request ID was already used for different work.');
+      if (prior.hash !== hash) fail("Этот идентификатор запроса уже использовался для различных работ.");
       finishSourceCleanup(); return view();
     }
     change(s => {
-      if (activeBatch(s)) fail('Wait for generation to finish or cancel it before deleting content.');
-      if (s.revision !== scope.revision) fail('The library changed. Reload and confirm the deletion again.');
+      if (activeBatch(s)) fail("Подождите, пока поколение закончит или отменит его, прежде чем удалять контент.");
+      if (s.revision !== scope.revision) fail("Библиотека изменилась. Перезагрузите и подтвердите удаление снова.");
       const whole = new Set(scope.propositionIds), cueIds = new Set(scope.cueIds), affectedDecks = new Set(scope.deckIds);
       for (const id of scope.deckIds) for (const pid of deck(s, id).propositionIds) whole.add(pid);
       for (const id of whole) prop(s, id);
       const owners = new Map(Object.values(s.propositions).flatMap(p => p.cues.map(c => [c.id, p.id])));
-      for (const id of cueIds) if (!owners.has(id)) fail('Selected card no longer exists.');
+      for (const id of cueIds) if (!owners.has(id)) fail("Выбранной карты больше не существует.");
       const affected = new Set([...whole, ...[...cueIds].map(id => owners.get(id))]);
       for (const id of affected) {
         const p = prop(s, id);
@@ -329,12 +329,12 @@ function activate(ctx) {
   }
   register('delete-content', deleteContent);
   register('delete-deck', ({ id, replacementDeckId }) => {
-    if (replacementDeckId !== undefined) fail('Replacement decks are no longer used. Reload Flashcards.');
+    if (replacementDeckId !== undefined) fail("Замена палуб больше не используется. Перезагрузка Flashcards.");
     return deleteContent({ deckIds: [id], deleteEmptyDecks: true, revision: store.get().revision, requestId: randomUUID() });
   });
   register('set-memberships', ({ propositionId, deckIds }) => {
     change(s => {
-      if (!Array.isArray(deckIds) || !deckIds.length || deckIds.some(id => typeof id !== 'string')) fail('Keep at least one deck membership.');
+      if (!Array.isArray(deckIds) || !deckIds.length || deckIds.some(id => typeof id !== 'string')) fail("Сохраняйте хотя бы одно членство в колоде.");
       const selected = new Set(deckIds); for (const id of selected) deck(s, id);
       const p = prop(s, propositionId);
       for (const d of s.decks) { d.propositionIds = d.propositionIds.filter(id => id !== p.id || selected.has(d.id)); if (selected.has(d.id) && !d.propositionIds.includes(p.id)) d.propositionIds.push(p.id); }
@@ -343,29 +343,29 @@ function activate(ctx) {
   });
   register('save-cue', ({ propositionId, cueId, question, answer, version }) => {
     requiredText(question, 'Question'); requiredText(answer, 'Answer');
-    change(s => { const p = prop(s, propositionId); if (p.version !== version) fail('This card changed elsewhere. Reload before saving.'); const c = p.cues.find(c => c.id === cueId && !c.deleted) ?? fail('Card not found.'); c.question = question; c.answer = answer; p.version++; }); return view();
+    change(s => { const p = prop(s, propositionId); if (p.version !== version) fail("Эта карта изменилась в другом месте. Перезагрузка перед сохранением."); const c = p.cues.find(c => c.id === cueId && !c.deleted) ?? fail("Карты не нашли."); c.question = question; c.answer = answer; p.version++; }); return view();
   });
   register('delete-cue', ({ propositionId, cueId, version }) => {
     const p = prop(store.get(), propositionId);
-    if (p.version !== version) fail('This card changed elsewhere. Reload before deleting.');
-    if (!p.cues.some(c => c.id === cueId)) fail('Card not found.');
+    if (p.version !== version) fail("Эта карта изменилась в другом месте. Перезагрузка перед удалением.");
+    if (!p.cues.some(c => c.id === cueId)) fail("Карты не нашли.");
     return deleteContent({ cueIds: [cueId], deleteEmptyDecks: true, revision: store.get().revision, requestId: randomUUID() });
   });
   register('reorder', ({ kind, id, deckId, propositionId, direction }) => {
-    if (![-1, 1].includes(direction)) fail('Invalid order direction.');
+    if (![-1, 1].includes(direction)) fail("Недействительное направление.");
     const live = kind === 'proposition' ? liveIds(store.get()) : null;
     change(s => {
-      const list = kind === 'deck' ? s.decks : kind === 'proposition' ? deck(s, deckId).propositionIds : kind === 'cue' ? prop(s, propositionId).cues : fail('Invalid order kind.');
+      const list = kind === 'deck' ? s.decks : kind === 'proposition' ? deck(s, deckId).propositionIds : kind === 'cue' ? prop(s, propositionId).cues : fail("Недействительный порядок.");
       const positions = list.flatMap((x, i) => (kind === 'cue' ? !x.deleted : kind === 'proposition' ? live.has(x) : true) ? [i] : []);
       const index = positions.findIndex(i => (typeof list[i] === 'string' ? list[i] : list[i].id) === id);
-      if (index < 0) fail('Item not found.');
+      if (index < 0) fail("Предмет не найден.");
       const other = index + direction;
       if (other >= 0 && other < positions.length) { const a = positions[index], b = positions[other]; [list[a], list[b]] = [list[b], list[a]]; }
     }); return view();
   });
   register('preflight', async ({ propositionIds }) => {
-    if (!Array.isArray(propositionIds) || propositionIds.some(id => typeof id !== 'string')) fail('Select proposition IDs.');
-    if (activeBatch(store.get())) fail('A generation batch is already active.');
+    if (!Array.isArray(propositionIds) || propositionIds.some(id => typeof id !== 'string')) fail("Выберите идентификаторы предложений.");
+    if (activeBatch(store.get())) fail("Уже сейчас активна партия поколений.");
     const resolved = await resolveModel(store.get().settings);
     const state = store.get(), chunks = pack(graphNow(), propositionIds, state);
     const plans = chunks.map(input => ({ input, prompt: promptFor(input), tokens: estimate(input) }));
@@ -385,11 +385,11 @@ function activate(ctx) {
     const file = fileGeneration.validateFileInput(input), state = store.get();
     const previous = Object.values(state.fileSources ?? {}).find(source => source.fingerprint === file.fingerprint);
     if (previous) return { existingSourceId: previous.id, ...(state.decks.some(d => d.id === previous.deckId) ? { deckId: previous.deckId } : {}), name: previous.name };
-    if (activeBatch(state)) fail('A generation batch is already active.');
+    if (activeBatch(state)) fail("Уже сейчас активна партия поколений.");
     const resolved = await resolveModel(state.settings);
     const latest = store.get(), concurrent = Object.values(latest.fileSources ?? {}).find(source => source.fingerprint === file.fingerprint);
     if (concurrent) return { existingSourceId: concurrent.id, ...(latest.decks.some(d => d.id === concurrent.deckId) ? { deckId: concurrent.deckId } : {}), name: concurrent.name };
-    if (activeBatch(latest)) fail('A generation batch is already active.');
+    if (activeBatch(latest)) fail("Уже сейчас активна партия поколений.");
     return rememberFilePlan(file, resolved, latest);
   });
   register('open-file-deck', ({ sourceId }) => {
@@ -399,42 +399,42 @@ function activate(ctx) {
   });
   register('preflight-file-retry', async ({ batchId }) => {
     const state = store.get(), batch = state.batches.find(b => b.id === batchId);
-    if (!batch || batch.kind !== 'file') fail('File generation batch not found.');
-    if (activeBatch(state)) fail('A generation batch is already active.');
+    if (!batch || batch.kind !== 'file') fail("Серия генерации файлов не найдена.");
+    if (activeBatch(state)) fail("Уже сейчас активна партия поколений.");
     let ranges = batch.chunks.filter(c => ['failed', 'cancelled', 'interrupted'].includes(c.status)).map(({ start, end }) => ({ start, end }));
     // Old batch IDs cannot replay portions already accepted by a later retry.
     for (const b of state.batches.filter(b => b.sourceId === batch.sourceId)) for (const c of b.chunks.filter(c => c.status === 'applied')) {
       ranges = ranges.flatMap(r => c.end <= r.start || c.start >= r.end ? [r] : [r.start < c.start ? { start: r.start, end: c.start } : null, c.end < r.end ? { start: c.end, end: r.end } : null].filter(Boolean));
     }
-    if (!ranges.length) fail('No failed file chunks remain to retry.');
+    if (!ranges.length) fail("Никаких неудавшихся фрагментов файлов не осталось для повторного использования.");
     const source = fileSource(state, batch.sourceId), file = fileGeneration.validateFileInput({ name: source.name, markdown: store.readSource(source.id) });
-    if (file.fingerprint !== source.fingerprint) fail('The saved file source changed. Retry was not started.');
+    if (file.fingerprint !== source.fingerprint) fail("Сохранённый источник файла изменился.");
     const resolved = await resolveModel(state.settings);
     return rememberFilePlan(file, resolved, state, source, ranges, batch.id);
   });
   register('start-generation', async ({ preflightId, requestId }) => {
-    requiredText(requestId, 'Request ID');
+    requiredText(requestId, 'Идентификатор запроса');
     const previous = store.get().batches.find(b => b.requestId === requestId);
-    if (previous) { if (previous.preflightId !== preflightId) fail('This request ID was already used for different work.'); return view(); }
-    const plan = preflights.get(preflightId) ?? fail('The generation plan expired. Run preflight again.');
+    if (previous) { if (previous.preflightId !== preflightId) fail("Этот идентификатор запроса уже использовался для различных работ."); return view(); }
+    const plan = preflights.get(preflightId) ?? fail("План по генерации истек. Пробежать предполетный рейс снова.");
     const resolved = await resolveModel(store.get().settings);
     const accepted = store.get().batches.find(b => b.requestId === requestId);
-    if (accepted) { if (accepted.preflightId !== preflightId) fail('This request ID was already used for different work.'); return view(); }
-    if (plan.revision !== store.get().revision || plan.settingsHash !== fingerprint(store.get().settings) || fingerprint(plan.model) !== fingerprint(resolved.spec)) fail('The library or model changed. Run preflight again.');
+    if (accepted) { if (accepted.preflightId !== preflightId) fail("Этот идентификатор запроса уже использовался для различных работ."); return view(); }
+    if (plan.revision !== store.get().revision || plan.settingsHash !== fingerprint(store.get().settings) || fingerprint(plan.model) !== fingerprint(resolved.spec)) fail("Изменилась библиотека или модель.");
     if (plan.kind === 'file') {
       const checked = fileGeneration.validateFileInput(plan.file);
-      if (checked.fingerprint !== plan.file.fingerprint) fail('The file changed. Run preflight again.');
+      if (checked.fingerprint !== plan.file.fingerprint) fail("Файл изменился, снова беги перед полетом.");
       if (plan.retryOf) fileSource(store.get(), plan.sourceId);
     } else {
       const live = new Set(graphNow().propositions.map(n => n.id));
-      if (plan.plans.some(p => p.input.targets.some(id => !live.has(id)))) fail('Selected knowledge changed. Run preflight again.');
+      if (plan.plans.some(p => p.input.targets.some(id => !live.has(id)))) fail("Избранные знания изменились. Снова беги в предполетный полет.");
     }
     const batchId = randomUUID();
     const newSource = plan.kind === 'file' && !Object.hasOwn(store.get().fileSources ?? {}, plan.sourceId);
     if (newSource) store.writeSource(plan.sourceId, plan.file.markdown);
     try {
       change(s => {
-        if (activeBatch(s)) fail('A generation batch is already active.');
+        if (activeBatch(s)) fail("Уже сейчас активна партия поколений.");
         if (plan.kind === 'file') {
           s.fileSources ??= {};
           s.fileSources[plan.sourceId] ??= { id: plan.sourceId, name: plan.file.name, fingerprint: plan.file.fingerprint, deckId: plan.deckId, deckName: plan.file.name, newLimit: 20 };
@@ -471,7 +471,7 @@ function activate(ctx) {
     return view();
   });
   register('cancel-generation', ({ batchId }) => {
-    const b = store.get().batches.find(b => b.id === batchId) ?? fail('Batch not found.');
+    const b = store.get().batches.find(b => b.id === batchId) ?? fail("Пачка не найдена.");
     change(s => { const current = s.batches.find(x => x.id === b.id); current.cancelRequested = true; current.status = 'cancelling'; for (const c of current.chunks) if (c.status === 'pending') c.status = 'cancelled'; finishBatch(s, current); }, 'batch-changed');
     for (const c of b.chunks) { const t = ctx.workers.list().find(t => t.requestId === c.requestId); if (t && !['succeeded', 'failed', 'cancelled', 'interrupted'].includes(t.status)) ctx.workers.cancel(t.id); }
     reconcile(); return view();
@@ -479,9 +479,9 @@ function activate(ctx) {
   register('resume-results', () => { reconcile(); return view(); });
 
   function scopeIds(s, scope) {
-    if (scope.deckIds !== undefined && (!Array.isArray(scope.deckIds) || scope.deckIds.some(id => !s.decks.some(d => d.id === id)))) fail('Selected deck no longer exists.');
-    if (scope.propositionIds !== undefined && !Array.isArray(scope.propositionIds)) fail('Invalid review selection.');
-    if (scope.cueIds !== undefined && (!Array.isArray(scope.cueIds) || scope.cueIds.some(id => typeof id !== 'string'))) fail('Invalid cue selection: use an array of cue IDs.');
+    if (scope.deckIds !== undefined && (!Array.isArray(scope.deckIds) || scope.deckIds.some(id => !s.decks.some(d => d.id === id)))) fail("Избранной палубы больше не существует.");
+    if (scope.propositionIds !== undefined && !Array.isArray(scope.propositionIds)) fail("Недействительный выбор обзора.");
+    if (scope.cueIds !== undefined && (!Array.isArray(scope.cueIds) || scope.cueIds.some(id => typeof id !== 'string'))) fail("Недействительный выбор сигнала: используйте множество идентификаторов сигнала.");
     const ds = scope.deckIds ? s.decks.filter(d => scope.deckIds.includes(d.id)) : s.decks;
     let ids = [...new Set(ds.flatMap(d => d.propositionIds))];
     if (scope.propositionIds) ids = ids.filter(id => scope.propositionIds.includes(id));
@@ -496,16 +496,16 @@ function activate(ctx) {
     return active.filter(c => scope.cueIds.includes(c.id));
   }
   function validTicket(id, mustReveal = false, now = Date.now()) {
-    const t = tickets.get(id) ?? fail('This review expired. Load the next card.');
+    const t = tickets.get(id) ?? fail("Этот отзыв истек. Загрузите следующую карту.");
     const s = store.get(), p = prop(s, t.propositionId);
-    if (p.version !== t.version || reviewConfiguration(s.settings) !== t.settingsHash || scheduler.studyDay(now, s.settings.dayStart) !== t.day) fail('This review changed elsewhere. Load the next card.');
-    if (!isLocal(p) && !graphNow().propositions.some(n => n.id === p.id)) fail('The proposition is no longer in the graph.');
+    if (p.version !== t.version || reviewConfiguration(s.settings) !== t.settingsHash || scheduler.studyDay(now, s.settings.dayStart) !== t.day) fail("Этот обзор изменился в другом месте. Загрузите следующую карту.");
+    if (!isLocal(p) && !graphNow().propositions.some(n => n.id === p.id)) fail("Предложение больше не находится в графе.");
     const { ids } = scopeIds(s, t.scope);
-    if (!ids.includes(p.id)) fail('The review selection changed. Load the next card.');
-    const c = reviewCues(p, t.scope).find(c => c.id === t.cueId) ?? fail('This card is no longer available in the review selection.');
-    if (mustReveal && !t.revealed) fail('Reveal the answer before rating.');
-    if (p.schedule.state === 0) { const d = deck(s, t.admittingDeckId); if (counts(s, now)[d.id] >= d.newLimit) fail('The new-proposition limit has been reached for this deck.'); }
-    else if (!scheduler.isDue(p.schedule, now, s.settings.dayStart)) fail('This proposition is not due.');
+    if (!ids.includes(p.id)) fail("Выбор обзора изменился. Загрузите следующую карту.");
+    const c = reviewCues(p, t.scope).find(c => c.id === t.cueId) ?? fail("Данная карта больше не доступна при выборе обзора.");
+    if (mustReveal && !t.revealed) fail("Выясните ответ перед рейтингом.");
+    if (p.schedule.state === 0) { const d = deck(s, t.admittingDeckId); if (counts(s, now)[d.id] >= d.newLimit) fail("Для этой палубы достигнут новый предел предложения."); }
+    else if (!scheduler.isDue(p.schedule, now, s.settings.dayStart)) fail("Это предложение не является должным.");
     return { t, p, c, s };
   }
   register('next-review', scope => {
@@ -549,10 +549,10 @@ function activate(ctx) {
     return { answer: c.answer, intervals: Object.fromEntries([1, 2, 3, 4].map(r => [r, previews[r].state === 2 ? previews[r].scheduled_days * 86400000 : previews[r].due - now])) };
   });
   register('rate-review', ({ ticketId, rating, requestId }) => {
-    requiredText(requestId, 'Request ID');
+    requiredText(requestId, 'Идентификатор запроса');
     const previous = store.get().reviews.find(r => r.requestId === requestId);
-    if (previous) { if (previous.ticketId !== ticketId || previous.rating !== rating) fail('This request ID was already used for different work.'); return { ok: true }; }
-    if (![1, 2, 3, 4].includes(rating)) fail('Invalid rating.');
+    if (previous) { if (previous.ticketId !== ticketId || previous.rating !== rating) fail("Этот идентификатор запроса уже использовался для различных работ."); return { ok: true }; }
+    if (![1, 2, 3, 4].includes(rating)) fail("Неверный рейтинг.");
     const now = Date.now(), { t } = validTicket(ticketId, true, now);
     change(s => {
       const p = prop(s, t.propositionId), c = p.cues.find(c => c.id === t.cueId);

@@ -83,12 +83,12 @@ function toolResultBody(result: ToolResultMessage, ctx?: MarkdownContext): { hea
 			const annotation = readPluginQuestionMessageAnnotation(message, contentIndex);
 			return annotation.status !== "absent" && pluginQuestionResultMatches(result as LhMessage, { messageId: message.id, contentIndex, toolCallId: block.id, toolName: block.name }, annotation);
 		}));
-		if (!bound) return { heading: "Question", body: ["Question unavailable"] };
-		if (cancellation) return { heading: "Question", body: ["The question was cancelled without a learner answer."] };
+		if (!bound) return { heading: "Вопрос", body: ["Question unavailable"] };
+		if (cancellation) return { heading: "Вопрос", body: ["The question was cancelled without a learner answer."] };
 		const body = [`**Answer:** ${typeof pluginAnswer!.answer === "string" ? pluginAnswer!.answer : JSON.stringify(pluginAnswer!.answer)}`];
 		if (pluginAnswer!.thinking !== undefined) body.push(`**Thinking:** ${pluginAnswer!.thinking}`);
 		if (pluginAnswer!.readingThinking !== undefined) body.push(`**Reading thinking:** ${pluginAnswer!.readingThinking}`);
-		return { heading: "Learner answer", body };
+		return { heading: "Ответ учащегося", body };
 	}
 	const out = result.details as
 		| Partial<{
@@ -130,12 +130,12 @@ function toolResultBody(result: ToolResultMessage, ctx?: MarkdownContext): { hea
 
 	const pluginProblem = readPluginProblemSnapshot((result.details as { pluginProblem?: unknown } | undefined)?.pluginProblem);
 	if (pluginProblem && ctx && pluginProblemById(ctx.messages, pluginProblem.problemId)) {
-		return { heading: "Problem", body: [pluginProblem.input.statement] };
+		return { heading: "Проблема", body: [pluginProblem.input.statement] };
 	}
 	if (ctx !== undefined && result.toolName === PRACTICE_PROBLEM_TOOL) {
 		const statement = ctx.calls.get(result.toolCallId)?.args?.statement;
 		return {
-			heading: "Problem",
+			heading: "Проблема",
 			body: [typeof statement === "string" && statement.trim() ? statement.trim() : "(no statement)"],
 		};
 	}
@@ -144,7 +144,7 @@ function toolResultBody(result: ToolResultMessage, ctx?: MarkdownContext): { hea
 		const args = ctx.calls.get(result.toolCallId)?.args;
 		const outcome = typeof args?.outcome === "string" && args.outcome.trim() ? args.outcome.trim() : "";
 		const verdict = typeof args?.verdict === "string" && args.verdict.trim() ? args.verdict.trim() : undefined;
-		if (outcome === "dismissed") return { heading: "Concluded", body: ["The learner skipped this problem."] };
+		if (outcome === "dismissed") return { heading: "Заключительный", body: ["The learner skipped this problem."] };
 		const label = outcome !== "" ? `**${outcomeLabel(outcome)}.**` : "**Concluded.**";
 		const body = [verdict !== undefined ? `${label} ${verdict}` : label];
 		// The reveal (owner round, 2026-10-05): the solution committed at
@@ -152,7 +152,7 @@ function toolResultBody(result: ToolResultMessage, ctx?: MarkdownContext): { hea
 		const input = problemInputForConclude(ctx.messages, result.toolCallId);
 		const solution = typeof input?.modelSolution === "string" && input.modelSolution.trim() ? input.modelSolution.trim() : undefined;
 		if (solution !== undefined) body.push(`> **Model solution**\n>\n> ${solution.replace(/\n/g, "\n> ")}`);
-		return { heading: "Concluded", body };
+		return { heading: "Заключительный", body };
 	}
 
 	if (result.toolName === "ask_user_question") {
@@ -166,11 +166,11 @@ function toolResultBody(result: ToolResultMessage, ctx?: MarkdownContext): { hea
 		else if (chosen.length > 0) body.push(`The learner chose: ${chosen.join(", ")}`);
 		else if (out?.dismissed === true) body.push("The learner skipped this question.");
 		if (typeof out?.note === "string" && out.note) body.push(`*(his thinking: ${out.note})*`);
-		return { heading: "Question", body };
+		return { heading: "Вопрос", body };
 	}
 
 	// Parity with the line builder: other clean tool results are one line.
-	return { heading: "Tool", body: [`*${result.toolName} result delivered*`] };
+	return { heading: "Инструмент", body: [`*${result.toolName} result delivered*`] };
 }
 
 /**

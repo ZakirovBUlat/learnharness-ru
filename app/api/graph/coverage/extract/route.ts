@@ -24,29 +24,29 @@ export async function POST(request: Request) {
 	try {
 		body = await request.json();
 	} catch {
-		return Response.json({ error: "Invalid JSON body" }, { status: 400 });
+		return Response.json({ error: "Недействительное тело JSON" }, { status: 400 });
 	}
 	if (!body || typeof body !== "object" || Array.isArray(body)) {
-		return Response.json({ error: "Body must be {chatId: string}" }, { status: 400 });
+		return Response.json({ error: "Тело должно быть {chatId: string}" }, { status: 400 });
 	}
 	const chatId = (body as { chatId?: unknown }).chatId;
 	if (typeof chatId !== "string" || chatId === "") {
-		return Response.json({ error: "Body must be {chatId: string}" }, { status: 400 });
+		return Response.json({ error: "Тело должно быть {chatId: string}" }, { status: 400 });
 	}
 	const record = getChat(chatId);
 	if (!record) {
-		return Response.json({ error: "Unknown chat" }, { status: 404 });
+		return Response.json({ error: "Неизвестный чат" }, { status: 404 });
 	}
 	if (record.kind === "practice") {
-		return Response.json({ error: "Practice sessions do not extract into the knowledge graph." }, { status: 400 });
+		return Response.json({ error: "Практические занятия не выводятся в граф знаний." }, { status: 400 });
 	}
 	try {
 		const started = await extraction.startExtraction(chatId);
 		if (started.status === "already_running") {
-			return Response.json({ error: "An extraction run is already in flight for this session" }, { status: 409 });
+			return Response.json({ error: "Запуск добычи уже в полете для этой сессии" }, { status: 409 });
 		}
 		if (started.status === "not_found") {
-			return Response.json({ error: "Unknown chat" }, { status: 404 });
+			return Response.json({ error: "Неизвестный чат" }, { status: 404 });
 		}
 		if (started.status === "nothing_uncovered" || started.status === "cancelled") {
 			return Response.json({ started: false }, { status: 200 });

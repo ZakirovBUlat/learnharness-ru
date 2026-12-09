@@ -116,6 +116,6 @@ export function communityReleaseAsset(listing: CommunityListing, release: Commun
 	return `${communitySource(listing.repository)}/releases/download/${release.tag}/${release.asset}`;
 }
 export function communityListingReport({ id, repository }: Pick<CommunityListing, "id" | "repository">) {
-	const params = new URLSearchParams({ labels: "community-plugin", title: `Catalog listing: ${id}`, body: `Plugin ID: ${id}\nSource: ${communitySource(repository)}\n\nWhat is wrong with the listing?\n\nFor suspected malicious code or security problems, use private vulnerability reporting instead.` });
+	const params = new URLSearchParams({ labels: "community-plugin", title: `Перечень каталогов: ${id}`, body: `Plugin ID: ${id}\nSource: ${communitySource(repository)}\n\nWhat is wrong with the listing?\n\nFor suspected malicious code or security problems, use private vulnerability reporting instead.` });
 	return `https://github.com/amosblomqvist/learnharness/issues/new?${params}`;
 }

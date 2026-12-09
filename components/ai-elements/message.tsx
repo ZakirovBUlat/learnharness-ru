@@ -140,7 +140,7 @@ const useMessageBranch = () => {
 
   if (!context) {
     throw new Error(
-      "MessageBranch components must be used within MessageBranch"
+      "Компоненты MessageBranch должны использоваться внутри MessageBranch."
     );
   }
 
@@ -271,7 +271,7 @@ export const MessageBranchPrevious = ({
 
   return (
     <Button
-      aria-label="Previous branch"
+      aria-label={"Предыдущее отделение"}
       disabled={totalBranches <= 1}
       onClick={goToPrevious}
       size="icon-sm"
@@ -294,7 +294,7 @@ export const MessageBranchNext = ({
 
   return (
     <Button
-      aria-label="Next branch"
+      aria-label={"Следующая ветка"}
       disabled={totalBranches <= 1}
       onClick={goToNext}
       size="icon-sm"
@@ -323,7 +323,7 @@ export const MessageBranchPage = ({
       )}
       {...props}
     >
-      {currentBranch + 1} of {totalBranches}
+      {currentBranch + 1} из {totalBranches}
     </ButtonGroupText>
   );
 };

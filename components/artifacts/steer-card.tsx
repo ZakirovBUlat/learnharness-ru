@@ -43,14 +43,14 @@ export function SubagentSteerCard({ message }: { message: LhViewMessage }) {
 		// learner aborts and do not invent an outcome for an unreadable task.
 		if (typeof aborted?.data?.failure === "string") return (
 			<div data-testid="job-delivery-failure" role="alert" className="space-y-1 rounded-xl border bg-card p-4 text-sm">
-				<p className="font-medium">Background job recovery/delivery failed</p>
+				<p className="font-medium">Справочная информация о восстановлении / доставке не удалось</p>
 				<p className="whitespace-pre-wrap break-words text-muted-foreground">{aborted.data.failure}</p>
 			</div>
 		);
 		if (aborted?.data) return <AbortedBadge kind={aborted.data.kind ?? "job"} />;
 		return (
 				<div className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
-				A sub-agent finished, but its result could not be displayed.
+				Субагент закончил, но его результат не удалось отобразить.
 			</div>
 		);
 	}
@@ -86,7 +86,7 @@ function AbortedBadge({ kind }: { kind: string }) {
 		<div data-testid="job-aborted-badge" className="flex items-center gap-2 text-xs text-muted-foreground">
 			<CircleX className="size-3.5" />
 			<span className="font-medium uppercase tracking-wide">{kind}</span>
-			<span>aborted by the learner</span>
+			<span>прерывается учащимся</span>
 		</div>
 	);
 }
@@ -102,10 +102,10 @@ function PdfCompleteBadge({ result }: { result: PdfResult }) {
 	return (
 		<WorkerResultDetails testId="pdf-complete-badge" heading={<>
 				<span className="font-medium uppercase tracking-wide">PDF</span>
-				<span>reading complete</span>
+				<span>Читать полностью</span>
 				{readPages.length > 0 && (
 					<span>
-						· read {readPages.length} page{readPages.length === 1 ? "" : "s"}
+						• читать {readPages.length} страница{readPages.length === 1 ? "" : "s"}
 					</span>
 				)}
 			</>}>
@@ -122,9 +122,9 @@ function PdfCompleteBadge({ result }: { result: PdfResult }) {
 function ResearchCompleteBadge({ result }: { result: ResearchResult }) {
 	return (
 		<WorkerResultDetails testId="research-complete-badge" heading={<>
-				<span className="font-medium uppercase tracking-wide">Research</span>
-				<span>complete</span>
-				{result.sources.length > 0 && <span>· {result.sources.length} sources</span>}
+				<span className="font-medium uppercase tracking-wide">Исследования</span>
+				<span>полный</span>
+				{result.sources.length > 0 && <span>· {result.sources.length} источники</span>}
 			</>}>
 			<ResearchBriefCard output={result} />
 		</WorkerResultDetails>

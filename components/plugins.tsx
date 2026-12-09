@@ -58,9 +58,9 @@ export async function importPluginModule(url: string): Promise<PluginFrontendMod
 			script.src = "/plugin-loader.js";
 			script.onload = () => {
 				if (window.__lhImportPlugin) resolve();
-				else reject(new Error("Plugin module loader did not initialize"));
+				else reject(new Error("Загрузчик модуля плагина не инициализировал"));
 			};
-			script.onerror = () => { script.remove(); reject(new Error("Plugin module loader could not be loaded")); };
+			script.onerror = () => { script.remove(); reject(new Error("Загрузчик модуля плагина не может быть загружен")); };
 			document.head.appendChild(script);
 		}).catch(error => { window.__lhPluginLoader = undefined; throw error; });
 		await window.__lhPluginLoader;

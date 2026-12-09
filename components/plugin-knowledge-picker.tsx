@@ -29,7 +29,7 @@ function PanePicker({ origin, openingLease, onClose, children }: {
 	const entered = useRef(false);
 	const focusInitial = useCallback(() => {
 		if (controller.getTopLayer()?.id !== PICKER_LAYER) return;
-		const search = root.current?.querySelector<HTMLElement>('input[aria-label="Search nodes"]');
+		const search = root.current?.querySelector<HTMLElement>("[aria-label=\"Поисковые узлы\"]");
 		if (search && controller.isElementEligible(search)) search.focus({ preventScroll: true });
 	}, [controller]);
 	// Snapshot authority before registration cleanup; covered/expired views do
@@ -51,7 +51,7 @@ function PanePicker({ origin, openingLease, onClose, children }: {
 		entered.current = true; focusInitial();
 	}, [layer.isTop, focusInitial]);
 	return createPortal(<InteractionLayerOwner.Provider value={layer.id}>
-		<div ref={root} role="region" aria-label="Pick nodes" data-plugin-knowledge-picker-pane=""
+		<div ref={root} role="region" aria-label={"Выбор узлов"} data-plugin-knowledge-picker-pane=""
 			className="absolute inset-0" style={{ zIndex: 100 + layer.order }}>
 			{children}
 			<div ref={popup} data-interaction-popup-host={layer.id}
@@ -129,7 +129,7 @@ export function PluginKnowledgePicker({ value, onChange, disabled, signal, onErr
 	};
 	const show = () => {
 		if (!alive.current || signal.aborted || latest.current.disabled || pending.current) return;
-		if (!controller) { latest.current.onError(new Error("Interaction layers require InteractionLayersProvider in AppShell (or the test fixture)")); return; }
+		if (!controller) { latest.current.onError(new Error("Слои взаимодействия требуют, чтобы поставщик взаимодействий в AppShell (или испытательном стенде)")); return; }
 		// React portals originate at the global widget host. Resolve actual DOM
 		// ownership at invocation instead of inheriting that root's context.
 		const invocationOwner = controller.ownerOf(trigger.current);
@@ -142,7 +142,7 @@ export function PluginKnowledgePicker({ value, onChange, disabled, signal, onErr
 			ancestor = ancestor.ownerId ? controller.getLayer(ancestor.ownerId) ?? null : null;
 		}
 		if (!modal && (!pane?.isConnected || !pane.contains(trigger.current) || !route || route.signal.aborted)) {
-			latest.current.onError(new Error("Knowledge picker source is no longer in an active host pane")); return;
+			latest.current.onError(new Error("Источник сбора знаний больше не находится в активной панели хоста.")); return;
 		}
 		// Global dialogs own their own lifetime; the unrelated page behind a
 		// modal may navigate without expiring its still-live picker.
@@ -166,7 +166,7 @@ export function PluginKnowledgePicker({ value, onChange, disabled, signal, onErr
 		void (async () => {
 			try {
 				const response = await fetch("/api/graph", { signal: request.signal });
-				if (!response.ok) throw new Error("Could not read knowledge graph.");
+				if (!response.ok) throw new Error("Не мог читать граф знаний.");
 				const graph = await response.json() as GraphSnapshot;
 				if (!alive.current || signal.aborted || request.signal.aborted || pending.current !== request || latest.current.disabled || !owner.owns()) return;
 				graphCache.current = graph; setSnapshot(graph); promote();
@@ -190,7 +190,7 @@ export function PluginKnowledgePicker({ value, onChange, disabled, signal, onErr
 		<NodePickerControl count={new Set(value).size} onOpen={show} onClear={() => change([])} disabled={disabled} triggerRef={trigger} />
 		{visible && source && (source.modal
 			? <HostDialog open layerId={PICKER_LAYER} ownerId={source.owner?.id ?? null} openingLease={lease.current!}
-				onClose={close} aria-label="Pick nodes" frame={<div className="absolute inset-0" />}>{table}</HostDialog>
+				onClose={close} aria-label={"Выбор узлов"} frame={<div className="absolute inset-0" />}>{table}</HostDialog>
 			: <PanePicker origin={source} openingLease={lease.current!} onClose={close}>{table}</PanePicker>)}
 	</>;
 }

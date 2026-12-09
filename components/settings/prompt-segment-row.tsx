@@ -31,14 +31,14 @@ export function PromptSegmentRow({ path, usageHint, hasOverride, enabled, busy, 
 				{usageHint && <p className="mt-0.5 text-xs text-muted-foreground">{usageHint}</p>}
 			</div>
 			<div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-				<Button type="button" size="xs" variant="ghost" disabled={busy} onClick={() => { if (row.current) onView(row.current); }}>View default</Button>
+				<Button type="button" size="xs" variant="ghost" disabled={busy} onClick={() => { if (row.current) onView(row.current); }}>Вид по умолчанию</Button>
 				<Button type="button" size="xs" variant="outline" className={cn("w-[17ch]", switching && !busy && "disabled:opacity-100")} disabled={busy || switching} onClick={() => { if (row.current) onEdit(row.current); }}>
-					{hasOverride ? "Edit override" : "+ Add override"}
+					{hasOverride ? "Редактировать override" : "+ Добавить исключение"}
 				</Button>
 				<div className="flex items-center gap-2 sm:ml-2">
-					<span className="w-[20ch] text-xs text-muted-foreground">In use: <span className="text-foreground">{enabled ? "Your version" : "Default"}</span></span>
+					<span className="w-[20ch] text-xs text-muted-foreground">В использовании: <span className="text-foreground">{enabled ? "Ваша версия" : "По умолчанию"}</span></span>
 					<span className={cn("flex", !hasOverride && "opacity-40")}>
-						<Toggle label={`Use your override for ${name}`} title="Use your override instead of the default" checked={enabled} disabled={!hasOverride || busy || switching} onChange={onToggle} />
+						<Toggle label={`Используйте Override для ${name}`} title={"Используйте свой override вместо по умолчанию"} checked={enabled} disabled={!hasOverride || busy || switching} onChange={onToggle} />
 					</span>
 				</div>
 			</div>

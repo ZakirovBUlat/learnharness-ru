@@ -70,11 +70,13 @@ const NOVA_3_LANGUAGES = [
 
 export type DictationLanguage = "multi" | (typeof NOVA_3_LANGUAGES)[number][1][number];
 
+const languageNames = new Intl.DisplayNames(["ru"], { type: "language" });
+
 export const DICTATION_LANGUAGES: readonly { code: DictationLanguage; label: string }[] = [
-	{ code: "multi", label: "Multilingual" },
+	{ code: "multi", label: "многоязычный" },
 	...NOVA_3_LANGUAGES.flatMap(([name, codes]) =>
-		codes.map((code, i) => ({ code, label: i === 0 ? name : `${name} (${code})` })),
-	).sort((a, b) => a.label.localeCompare(b.label, "en")),
+		codes.map((code, i) => ({ code, label: i === 0 ? (languageNames.of(code) ?? name) : `${languageNames.of(code) ?? name} (${code})` })),
+	).sort((a, b) => a.label.localeCompare(b.label, "ru")),
 ];
 
 export function isDictationLanguage(value: unknown): value is DictationLanguage {

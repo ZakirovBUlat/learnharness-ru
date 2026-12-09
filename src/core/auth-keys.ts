@@ -33,37 +33,37 @@ export const AUTH_KEYS: readonly AuthKeyInfo[] = [
 	{
 		id: "DEEPGRAM_API_KEY",
 		label: "Deepgram",
-		description: "Speech-to-text key for dictation — needs ≥ Member permission in the Deepgram console to mint tokens.",
+		description: "Ключ распознавания речи для диктовки. Для выпуска токенов в консоли Deepgram нужна роль Member или выше.",
 		docsUrl: "https://console.deepgram.com/",
 	},
 	{
 		id: "TAVILY_API_KEY",
 		label: "Tavily",
-		description: "Web-search engine for the researcher sub-agent (AI-native search API). Setting the key activates it — no engine toggle needed.",
+		description: "Ключ Tavily для поиска в интернете. Поиск включится после сохранения ключа.",
 		docsUrl: "https://app.tavily.com/",
 	},
 	{
 		id: "BRAVE_API_KEY",
 		label: "Brave Search",
-		description: "Web-search engine for the researcher sub-agent — the alternative to Tavily. Setting the key activates it.",
+		description: "Ключ Brave Search для поиска в интернете. Поиск включится после сохранения ключа.",
 		docsUrl: "https://brave.com/search/api/",
 	},
 	{
 		id: "EXA_API_KEY",
 		label: "Exa",
-		description: "Web-search engine for the researcher. Search requests use your Exa account and its pricing.",
+		description: "Ключ Exa для поиска в интернете. Запросы оплачиваются по тарифу вашего аккаунта Exa.",
 		docsUrl: "https://dashboard.exa.ai/api-keys",
 	},
 	{
 		id: "FIRECRAWL_API_KEY",
 		label: "Firecrawl",
-		description: "Web-search engine for the researcher sub-agent — an alternative to Tavily and Brave. Setting the key activates it.",
+		description: "Ключ Firecrawl для поиска в интернете. Поиск включится после сохранения ключа.",
 		docsUrl: "https://www.firecrawl.dev/app/api-keys",
 	},
 	{
 		id: "OLLAMA_API_KEY",
 		label: "Ollama",
-		description: "Hosted web search at ollama.com — requires an Ollama API key. Setting it activates search, not local models.",
+		description: "Ключ Ollama для поиска в интернете. Используется облачный поиск на ollama.com.",
 		docsUrl: "https://ollama.com/settings/keys",
 	},
 ] as const;
@@ -154,7 +154,7 @@ export const AUTH_PROVIDER_KEYS: readonly AuthProviderInfo[] = [
 export const CUSTOM_PROVIDER = {
 	id: "custom",
 	envVar: "CUSTOM_OPENAI_API_KEY",
-	label: "Custom endpoint",
+	label: "Свой сервер API",
 } as const;
 
 /** Every distinct env var a model-provider key rides in (the write side's

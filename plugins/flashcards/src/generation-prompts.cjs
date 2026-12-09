@@ -1,7 +1,7 @@
 'use strict';
 
 // Edit source-agnostic card-writing guidance here. Both generation paths use it.
-const cardWriting = `Generate fact-recall flashcards, not multi-step reasoning exercises.
+const cardWriting = `Write learner-facing questions, answers and hints in Russian by default unless the learner explicitly requests another language. Preserve code and quoted source text. Generate fact-recall flashcards, not multi-step reasoning exercises.
 
 PURPOSE: DESIGN RETRIEVAL TASKS
 

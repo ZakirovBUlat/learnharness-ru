@@ -31,7 +31,7 @@ function validateResult(result) {
   const statements = new Set(), questions = new Set();
   for (const fact of result.facts) {
     object(fact, ['name', 'statement', 'cards'], 'Fact');
-    nonblank(fact.name, 'Fact name'); nonblank(fact.statement, 'Fact statement');
+    nonblank(fact.name, 'Название факта'); nonblank(fact.statement, 'Формулировка факта');
     const statement = fact.statement.trim();
     if (statements.has(statement)) fail('Duplicate fact statement; return each distinct fact only once.');
     statements.add(statement);
@@ -56,13 +56,13 @@ function validUnicode(text) {
   return true;
 }
 function validateFileInput(input) {
-  if (!input || typeof input !== 'object' || Array.isArray(input)) fail('File input must be an object.');
+  if (!input || typeof input !== 'object' || Array.isArray(input)) fail("Ввод файла должен быть объектом.");
   const { name, markdown } = input;
-  nonblank(name, 'File name');
-  if (/\p{Cc}/u.test(name)) fail('File name must not contain control characters.');
-  if (typeof markdown !== 'string' || !markdown.trim()) fail('Source Markdown must not be empty.');
-  if (!validUnicode(markdown)) fail('Source Markdown must contain valid Unicode, without unpaired surrogates.');
-  if (Buffer.byteLength(markdown, 'utf8') > 2 * 1024 * 1024) fail('Source Markdown exceeds the 2 MiB UTF-8 limit.');
+  nonblank(name, 'Имя файла');
+  if (/\p{Cc}/u.test(name)) fail("Имя файла не должно содержать контрольных символов.");
+  if (typeof markdown !== 'string' || !markdown.trim()) fail("Источник Markdown не должен быть пустым.");
+  if (!validUnicode(markdown)) fail("Источник Markdown должен содержать действительный Unicode, без неспаренных суррогатов.");
+  if (Buffer.byteLength(markdown, 'utf8') > 2 * 1024 * 1024) fail("Source Markdown превышает лимит UTF-8 на 2 МиБ.");
   const fingerprint = createHash('sha256').update(JSON.stringify([name, markdown]), 'utf8').digest('hex');
   return { name, markdown, fingerprint };
 }
@@ -70,7 +70,7 @@ const estimate = prompt => Math.ceil(Buffer.byteLength(instructions + JSON.strin
 function prepareFileChunks(options) {
   const { name, markdown } = validateFileInput(options);
   const { chunkBudget, ranges } = options;
-  if (!Number.isSafeInteger(chunkBudget) || chunkBudget < 1) fail('Input budget must be a positive safe whole number.');
+  if (!Number.isSafeInteger(chunkBudget) || chunkBudget < 1) fail("Вводный бюджет должен быть положительным целым числом.");
   const boundary = offset => !(offset > 0 && offset < markdown.length && high(markdown.charCodeAt(offset - 1)) && low(markdown.charCodeAt(offset)));
   if (ranges !== undefined && !Array.isArray(ranges)) fail('Source ranges must be an array.');
   const spans = ranges === undefined ? [{ start: 0, end: markdown.length }] : ranges.map(range => {

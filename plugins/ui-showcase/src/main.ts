@@ -19,14 +19,14 @@ export function activate(ctx: PluginFrontendContext): () => void {
   if (scope.signal.aborted) return scope.dispose;
   // Targets identify mounted page lifetimes. Retired pages must not be retained.
   const surfaces = new WeakMap<PluginSurfaceTarget, ReturnType<typeof openSurfaceDemo>>();
-  scope.own(ctx.registerView({ id: "gallery", name: "UI Showcase", mount: (root, signal) => mountGallery(root, ctx, signal) }));
-  scope.own(ctx.registerAction({ id: "open-gallery", name: "UI Showcase", run: () => ctx.app.openView("gallery") }));
+  scope.own(ctx.registerView({ id: "gallery", name: "Примеры интерфейса", mount: (root, signal) => mountGallery(root, ctx, signal) }));
+  scope.own(ctx.registerAction({ id: "open-gallery", name: "Примеры интерфейса", run: () => ctx.app.openView("gallery") }));
   scope.own(ctx.placeAction({ id: "gallery-sidebar", actionId: "open-gallery", location: "sidebar" }));
   scope.own(ctx.registerAction({
-    id: "open-surface", name: "UI Showcase surface",
+    id: "open-surface", name: "Экран примеров интерфейса",
     run(context) {
       if (context.placement !== "top-bar" || context.surface !== "session") {
-        throw new Error("UI Showcase surface requires a native session top-bar context.");
+        throw new Error("UI Showcase Surface требует контекста верхней панели нативной сессии.");
       }
       if (scope.signal.aborted) return;
       const target = context.surfaceTarget, existing = surfaces.get(target);
@@ -48,5 +48,5 @@ export function activate(ctx: PluginFrontendContext): () => void {
 }
 
 function missingCapabilities(names: string): never {
-  throw new Error(`UI Showcase requires the current feature/plugin-architecture public UI API. Missing capabilities: ${names}. No fallback UI is provided.`);
+  throw new Error(`Для UI Showcase требуется общедоступный UI API с функцией/плагин-архитектурой. ${names}.Нет резервного интерфейса.`);
 }
